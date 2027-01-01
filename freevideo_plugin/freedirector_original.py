@@ -21,6 +21,7 @@ MODULES = dict(
     viz='codecs.viz',
     regions='vision.regions',
     kinds='harness.rendering.kinds',
+    rewording='harness.targeting.rewording',
     worker='worker',
 )
 

@@ -200,6 +200,15 @@ def someone(words):
     )
 
 
+def as_written(thing, text):
+    """The words for the thing as they stand in the text, else its last word there, else ''."""
+    for words in (thing.strip(), (thing.split() or [''])[-1]):
+        found = re.search(r'\b%s\b' % re.escape(words), text, re.IGNORECASE) if words else None
+        if found:
+            return found.group()
+    return ''
+
+
 def understood(words, dragged, answer):
     """{kind, thing, scene, new, colour, toward, after}: the model's answer where it holds together, else what the words alone say."""
     if isinstance(answer, (list, tuple)):  # QUESTION and BEHIND, each answered or None
@@ -258,6 +267,7 @@ def understood(words, dragged, answer):
         scene=scene,
         new=new,
         toward=toward,
+        behind=re.sub(r'\s+', ' ', said.get('behind', '')).strip(' .'),
         colour=colour if re.fullmatch('#[0-9a-fA-F]{6}', colour) else '',
         after=after,
     )

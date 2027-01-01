@@ -83,7 +83,7 @@ freedirector launch claude   # or: freedirector launch codex
 
 ### Use with FreeVideo
 
-1. Install FreeVideo for [Windows, macOS, or Linux](https://github.com/FlashML-org/FreeVideo#getting-started).
+1. Install FreeVideo for [Windows or Linux](https://github.com/FlashML-org/FreeVideo#getting-started).
 2. Open **Plugins** in FreeVideo, press **Install** at the top right, paste `https://github.com/FlashML-org/FreeDirector`, and press **Install**.
 3. Open **Canvas**. Under **Workflows** on the left, click **Edit video** below FreeDirector, put in your own video, mark what to change, and press **Generate**.
 

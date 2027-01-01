@@ -23,7 +23,7 @@ INPUTS = [
         'lines': 2,
         'main': True,
         'label': t('What to change', '要怎么改'),
-        'placeholder': t('What to change, such as "remove this chair"', '要怎么改，例如“去掉这把椅子”'),
+        'placeholder': t('What to change, such as "make the teapot golden"', '要怎么改，例如“把茶壶改成金色的”'),
     },
     {'name': 'span', 'type': 'range', 'of': 'clip', 'optional': True, 'label': t('Part of the video', '哪一段')},
     {
@@ -41,12 +41,15 @@ NEEDS = ['words', 'was', 'each']
 # What a person asks for -> the project's recipes for it in its own order, the next one for every "Try another way":
 # (recipe, its try, what of FreeVideo's it needs).
 WAYS = {
-    'remove': [('remove', 1, []), ('remove', 2, []), ('remove', 3, [])],
-    'move': [('move', 1, []), ('move', 3, []), ('move', 4, [])],
-    'duplicate': [('duplicate', 1, []), ('duplicate', 2, []), ('duplicate', 3, [])],
+    # remove_by_layers and restyle_by_repair are its recipes for a clip it did not generate itself, the others are those for one it did
+    'remove': [('remove_by_layers', 1, ['words']), ('remove', 1, []), ('remove', 2, []), ('remove', 3, [])],
+    'move': [('move', attempt, ['words']) for attempt in (1, 2, 3, 4, 5)],
+    'duplicate': [('duplicate', 1, ['words']), ('duplicate', 2, ['words']), ('duplicate', 3, ['words'])],
     'count': [('count', 1, []), ('count', 2, []), ('count', 3, [])],
-    'mirror': [('mirror', 1, [])],
+    # its tries 1 and 2 look for the subject again half-way, which FreeVideo has no detector for
+    'mirror': [('mirror', 3, [])],
     'replace': [
+        ('restyle_by_repair', 1, ['words']),
         ('replace_shape', 1, ['words']),
         ('replace', 1, ['words', 'each']),
         ('replace_shape', 2, ['words']),
@@ -55,6 +58,7 @@ WAYS = {
     'look': [('look', 1, ['was']), ('replace', 1, ['words', 'each'])],
     'effect': [('effect', 1, ['was'])],
 }
+STEERED = {('move', 2), ('move', 5)}  # they only change how firmly the words for the thing are drawn in or out
 WRONG = {
     'nothing_selected': t('Nothing is selected. Choose an object in the video.', '还没有选中东西，请在视频里选一样。'),
     'too_small': t(
@@ -72,12 +76,9 @@ UNCLEAR = t(
 )
 NO_ROOM = t('There is no room on that side. Drag it to its new place.', '那一侧放不下，请把它拖到新位置。')
 SAME = 'One natural, continuous shot. The place, its light, its colours and its style stay as they are.'
-KNOBS = {
-    'mirror': {'refine': False}
-}  # its first try looks for the subject again half-way, which FreeVideo has no detector for
 
 
-def scene(own, asked, recipe, phrase, written=''):
+def scene(own, asked, phrase, written=''):
     """(the words to draw with, the words for the video as it is). A move keeps the video's own words; so does what came
     without a description, but never for a removal: they name what is to go. What the person wrote of the whole picture is taken as
     it stands: what is new is then marked in it where it is named so, else its first sentence is."""
@@ -126,8 +127,6 @@ def edit(given, context, kind=None):
     asked['kind'] = kind or asked['kind']
     if not asked['kind']:
         raise context.refuse(UNCLEAR, at='say')
-    ways = WAYS[asked['kind']]
-    recipe, attempt, needs = ways[int(getattr(context, 'again', 0) or 0) % len(ways)]
     span = given.get('span') or {}
     first = span.get('first') or 0
     seed = 1 if given.get('seed') is None else int(given['seed'])
@@ -137,10 +136,20 @@ def edit(given, context, kind=None):
     if asked['kind'] in ('replace', 'look', 'effect'):
         phrase = asked['new'].strip().rstrip('.') or say.rstrip('.。')
     written = getattr(context, 'described', None) or ''
-    prompt, phrase, was = scene(getattr(clip, 'prompt', None), asked, recipe, phrase, written)
+    prompt, phrase, was = scene(getattr(clip, 'prompt', None), asked, phrase, written)
+    thing = understand.as_written(asked['thing'], prompt) if asked['kind'] in ('move', 'duplicate') else ''
+    ways = [way for way in WAYS[asked['kind']] if thing or way[:2] not in STEERED]
+    recipe, attempt, needs = ways[int(getattr(context, 'again', 0) or 0) % len(ways)]
     made = None
     try:
+        if recipe == 'remove_by_layers' and asked['behind']:
+            prompt, behind = layer.emptied(prompt, clip, mask, asked['behind'], first)
+            entry['pull'] = [behind]
         if asked['kind'] in ('move', 'duplicate'):
+            if thing:  # drawn in at its new place and out of its old one
+                entry['phrase'] = thing
+                if asked['kind'] == 'move':
+                    entry['push'] = [thing]
             way = None
             if moved:
                 way = where['dx'], where['dy']
@@ -167,7 +176,6 @@ def edit(given, context, kind=None):
             dy=dy,
             film=given['clip'],
             first=first,
-            knobs=KNOBS.get(recipe),
             **entry,
         )
         out = made.run(context.video, prompt, was=was if 'was' in needs else None, can=needs)

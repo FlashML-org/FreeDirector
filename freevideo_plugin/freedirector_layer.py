@@ -13,6 +13,8 @@ import freedirector_original as original
 
 BASE, WORDS, TWICE, EACH = 'base', 'words', 'was', 'each'
 
+PULL = 2.0  # how firmly a phrase is drawn into the place: REMOVE_PULL and FRESH of harness/composition/chains.py
+
 
 class Cannot(ValueError):
     """An edit that this selection or these words do not allow. `at`: the input it is about."""
@@ -103,6 +105,14 @@ def aside(clip, mask, toward, first=0):
     return way and (way[0] * clip.grid.width, way[1] * clip.grid.height)
 
 
+def emptied(prompt, clip, mask, behind, first=0):
+    """(the prompt that says what the emptied place shows, the phrase for it), as the project words both."""
+    words, canvas = original.load().rewording, Canvas(clip)
+    across = selection(mask, canvas, first).any((0, 1)).nonzero()[0] / canvas.width
+    place = words.empty_place(behind, [], []) or behind
+    return words.placed(prompt, (across[0], 0, across[-1], 1), place), place
+
+
 class Edit:
     """One edit of one clip. `kind` is the project's own name of it (its recipes, freedirector/harness/rendering/kinds.py)."""
 
@@ -124,6 +134,8 @@ class Edit:
                 ]  # the object is selected already; the recipe only wants a point named
             self.edit, about = kinds.expand(dict(self.entry, attempt=attempt, knobs=dict(knobs or {})))
             self.settings = about['settings']
+        elif kind in ('remove_by_layers', 'restyle_by_repair'):
+            self.edit, self.settings = self._outside(kind), {}
         else:
             self.edit, self.settings = dict(mask=dict(kinds.look_region(self.entry), feather=1), start=1), {}
         if dy:  # its recipe names a sideways move only; its state op and its masks take both
@@ -137,6 +149,21 @@ class Edit:
 
     def close(self):
         self.folder.cleanup()
+
+    def _outside(self, kind):
+        """The project's two recipes for a clip it did not generate (freedirector/harness/composition/chains.py): the object's own
+        cells, grown a cell, are drawn again. remove_by_layers, as it draws what no frame shows: from step 1, over a background
+        put there first, the phrase for the empty place drawn in. restyle_by_repair: from noise, the phrase for the new object
+        drawn in."""
+        own = {k: v for k, v in self.entry.items() if k not in ('pull', 'phrase')} | dict(
+            kind='remove', at=[0.5, 0.5, 0.0]
+        )
+        edit = self.p.kinds.expand(own)[0]
+        removes = kind == 'remove_by_layers'
+        phrases = self.entry.get('pull', []) if removes else [self.entry['phrase']]
+        cells = {k: v for k, v in edit['mask'].items() if k != 'feather'}
+        pull = [dict(phrase=p, region=cells, inside=PULL, outside=0.0) for p in phrases]
+        return dict(edit, region_bias=pull) if removes else dict(mask=edit['mask'], start=0, region_bias=pull)
 
     def _down(self, value, dx, dy):
         if isinstance(value, dict):

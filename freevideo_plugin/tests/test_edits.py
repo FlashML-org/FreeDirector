@@ -196,8 +196,41 @@ class Edits(unittest.TestCase):
                 self.assertTrue(said['after'].startswith(first), said['after'])
                 self.assertNotIn('red', said['after'])
 
+    def test_remove_draws_the_empty_place_over_its_background_as_the_project_does_for_a_clip_from_outside(self):
+        answer = dict(kind='remove', thing='red ball', scene='Green grass lies in the sun.', behind='tall wet reeds')
+        asked = self.draw(answer=answer)
+        self.assertAlmostEqual(asked['start'], 0.98824, 4)
+        (word,) = asked['words']
+        self.assertIn('tall wet reeds', word['text'])
+        self.assertEqual(
+            asked['prompt'], 'Green grass lies in the sun. In the middle of the frame is %s.' % word['text']
+        )
+        self.assertAlmostEqual(word['strength'], np.exp(2), 3)
+        self.assertTrue(word['area'][:, 14:24, 26:31].all())
+        self.assertGreater(
+            np.abs(self.clip.signal - self.signal)[:, 14:24, 26:31].mean(), 0.1
+        )  # nothing of it is left below
+        self.assertFalse(self.draw('remove')['words'])  # nobody said what is behind it
+
+    def test_a_moved_things_words_go_along(self):
+        clip = fake.Clip()
+        clip.prompt = 'A shiny red ball lies on the grass.'
+        where = {'from': selected(clip), 'to': None, 'dx': 320, 'dy': 0}
+        answer = dict(kind='move', thing='red ball', scene='Grass.', after='')
+        words = self.draw(answer=answer, clip=clip, where=where)['words']
+        self.assertEqual({word['text'] for word in words}, {'red ball'})
+        drawn_in, out = (next(w['area'] for w in words if (w['strength'] > 1) is more) for more in (True, False))
+        self.assertTrue(drawn_in[:, 14:24, 46:51].all())
+        self.assertTrue(out[:, 14:24, 27:30].all())
+        self.assertFalse((drawn_in & out).any())
+        firmer = self.draw(answer=answer, clip=clip, where=where, again=1)['words']  # its second try: a firmer pull
+        self.assertGreater(max(w['strength'] for w in firmer), max(w['strength'] for w in words))
+        self.assertAlmostEqual(
+            self.draw('move', where=where, again=1)['start'], layer.level(3), 4
+        )  # no words: its third
+
     def test_remove_behind_a_still_camera_takes_the_clips_own_background(self):
-        asked = self.draw('remove', moving=400, again=0)
+        asked = self.draw('remove', moving=400, again=1)
         self.assertAlmostEqual(asked['start'], 0.98824, 4)
         held = asked['area'] & (asked['redraw'] == 0)
         self.assertGreater(held.sum(), 0)  # shown at another time: put there, not drawn
@@ -207,7 +240,7 @@ class Edits(unittest.TestCase):
         np.testing.assert_allclose(self.clip.noise[held], self.noise[held], atol=1e-5)
 
     def test_remove_where_nothing_was_ever_seen_copies_from_nearby(self):
-        asked = self.draw('remove', still=False, again=0)
+        asked = self.draw('remove', still=False, again=1)
         self.assertGreater(np.abs(self.clip.signal - self.signal)[asked['area']].mean(), 0.1)
 
     def test_move_takes_the_picture_and_its_noise_along(self):
@@ -242,11 +275,20 @@ class Edits(unittest.TestCase):
         self.draw('mirror')
         np.testing.assert_allclose(self.clip.noise[:, 14:24, 29:34], self.noise[:, 14:24, 26:31][:, :, ::-1], atol=1e-3)
 
+    def test_replace_draws_the_new_thing_from_noise_in_the_place_of_the_old_one(self):
+        asked = self.draw('replace')
+        self.assertEqual((asked['start'], asked['each']), (1, None))
+        (word,) = asked['words']
+        self.assertEqual(word['text'], 'red ball')
+        self.assertAlmostEqual(word['strength'], np.exp(2), 3)
+        self.assertTrue(word['area'][:, 14:24, 26:31].all())
+        np.testing.assert_array_equal(self.clip.signal, self.signal)
+
     def test_replace_gives_the_new_thing_room_and_the_next_way_keeps_its_place(self):
-        asked = self.draw('replace', again=0)
+        asked = self.draw('replace', again=1)
         self.assertIsNone(asked['each'])
         self.assertEqual([w['text'] for w in asked['words']], ['red ball'])
-        asked = self.draw('replace', again=1)  # its outline kept, its colours painted in and locked
+        asked = self.draw('replace', again=2)  # its outline kept, its colours painted in and locked
         self.assertAlmostEqual(asked['words'][0]['strength'], np.exp(3), 3)
         later = {round(after, 3): (inside, outside) for after, inside, outside in self.made.seen}
         self.assertEqual(
@@ -266,7 +308,8 @@ class Edits(unittest.TestCase):
         clip = fake.Clip()
         self.assertEqual(
             {way[0] for ways in engine.WAYS.values() for way in ways},
-            {'remove', 'move', 'duplicate', 'count', 'mirror', 'replace', 'replace_shape', 'look', 'effect'},
+            {'remove', 'move', 'duplicate', 'count', 'mirror', 'replace', 'replace_shape', 'look', 'effect'}
+            | {'remove_by_layers', 'restyle_by_repair'},
         )
         for kind, ways in engine.WAYS.items():
             for again in range(len(ways) + 1):

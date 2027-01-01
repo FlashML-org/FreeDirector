@@ -4,7 +4,7 @@ This plugin runs FreeDirector's edits in [FreeVideo](https://github.com/FlashML-
 
 ## Install
 
-1. Install FreeVideo for [Windows, macOS, or Linux](https://github.com/FlashML-org/FreeVideo#getting-started).
+1. Install FreeVideo for [Windows or Linux](https://github.com/FlashML-org/FreeVideo#getting-started).
 2. Open **Plugins** in FreeVideo, press **Install** at the top right, paste `https://github.com/FlashML-org/FreeDirector`, and press **Install**.
 3. Open **Canvas**. Under **Workflows** on the left, click **Edit video** below FreeDirector, put in your own video, mark what to change, and press **Generate**.
 
@@ -12,13 +12,14 @@ This plugin runs FreeDirector's edits in [FreeVideo](https://github.com/FlashML-
 
 1. Choose **Edit video** for a video, or connect the video to it on the canvas.
 2. Mark what to change. To move something, drag it to its new place.
-3. Say what to change, such as "remove this chair", then generate.
+3. Say what to change, such as "make the teapot golden", then generate.
 
-It can remove, move, copy or replace an object, and change its colour or material. What is outside the marked place stays as it was. If the result is not right, **Try another way** draws it with another method. The example workflow on the plugin's page can be opened on the canvas.
+It can replace or copy an object and change its colour or material. What is outside the marked place stays as it was. If the result is not right, **Try another way** draws it with another method. The example workflow on the plugin's page can be opened on the canvas.
 
 ## Differences from FreeDirector's own engine
 
-- **Try another way** goes through the further tries of FreeDirector's recipe, in its order.
+- **Try another way** goes through FreeDirector's other recipes and tries for the same edit.
+- What an object casts, such as its shadow, is not found and stays unless you mark it too. A removed or moved object can leave something else in its place.
 - You mark the object; no detector or tracker model is loaded.
 - The edit starts from the finished video, not from states kept while it was generated.
 - FreeVideo's video model and its seeds are used, so a seed gives another picture than in FreeDirector.
