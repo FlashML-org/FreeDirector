@@ -95,6 +95,8 @@ class Edits(unittest.TestCase):
     def test_one_function_with_a_place_and_a_sentence(self):
         self.assertEqual(list(self.nodes), ['modify'])
         self.assertEqual([row['name'] for row in self.node['inputs']], ['clip', 'where', 'say', 'agent', 'span'])
+        for words in self.node['inputs'][2]['placeholder'].values():
+            self.assertLessEqual(len(words), 30)  # FreeVideo cuts a longer one
 
     def film(self, travel, pan=0):
         """A dark box with a shadow below it crosses a room: (pictures, masks, the room)."""
