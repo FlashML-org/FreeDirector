@@ -58,6 +58,7 @@ class Video:
 
     def open(self, path=None, first=0, count=None, seed=1, frames=None):
         if frames is None:
+            self.seed = seed
             return self.clip
         assert frames.dtype == np.uint8 and frames.ndim == 4 and len(frames) == self.clip.grid.frames
         self.opened.append(frames)

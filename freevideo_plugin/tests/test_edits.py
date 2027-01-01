@@ -76,7 +76,7 @@ class Edits(unittest.TestCase):
         if not isinstance(where, dict):
             where = {'from': where, 'to': where, 'dx': 0, 'dy': 0}  # marked and not dragged, as the page sends it
         try:
-            out = self.node['run'](dict(dict(clip='clip.mp4', where=where, say=say, seed=1), **given), context)
+            out = self.node['run'](dict(dict(clip='clip.mp4', where=where, say=say), **given), context)
         finally:
             layer.pictures = pictures
         self.assertEqual(out, {'video': 'video.mp4'})
@@ -94,7 +94,7 @@ class Edits(unittest.TestCase):
 
     def test_one_function_with_a_place_and_a_sentence(self):
         self.assertEqual(list(self.nodes), ['modify'])
-        self.assertEqual([row['name'] for row in self.node['inputs']], ['clip', 'where', 'say', 'agent', 'span', 'seed'])
+        self.assertEqual([row['name'] for row in self.node['inputs']], ['clip', 'where', 'say', 'agent', 'span'])
 
     def film(self, travel, pan=0):
         """A dark box with a shadow below it crosses a room: (pictures, masks, the room)."""
@@ -109,7 +109,7 @@ class Edits(unittest.TestCase):
         return frames, masks, room[:, :480]
 
     def test_the_model_is_asked_what_is_wanted_and_what_is_behind(self):
-        said = self.node['ask'](dict(clip='A man walks.', where=dict(dx=0, dy=0), say='去掉他', seed=1, again=0))
+        said = self.node['ask'](dict(clip='A man walks.', where=dict(dx=0, dy=0), say='去掉他', again=0))
         self.assertEqual([one['pictures'] for one in said], [['where'], ['where']])
         self.assertIn('去掉他', said[0]['text'])
         self.assertIn('A man walks.', said[0]['text'])
@@ -117,9 +117,7 @@ class Edits(unittest.TestCase):
         self.assertLess(sum(len(one['system'].encode()) for one in said), 8192)
         for one in said:
             self.assertIn('Red lines with a black edge', one['system'])  # as FreeVideo draws them around a selection
-        self.assertIn(
-            'dragged it', self.node['ask'](dict(clip='', where=dict(dx=0.2, dy=0), say='', seed=1))[0]['text']
-        )
+        self.assertIn('dragged it', self.node['ask'](dict(clip='', where=dict(dx=0.2, dy=0), say=''))[0]['text'])
         for nothing in (dict(clip='', where=dict(dx=0, dy=0), say=' '), dict(clip='', where=None, say='去掉')):
             self.assertIsNone(self.node['ask'](nothing))
         self.assertTrue(self.node['again'])
@@ -322,6 +320,7 @@ class Edits(unittest.TestCase):
                 )
                 with self.subTest(kind=kind, again=again):
                     self.draw(kind, again=again, where=where)
+                    self.assertEqual(self.video.seed, 1 + again)  # asked for once more, it is drawn from another seed
 
     def test_what_a_person_is_told(self):
         clip = fake.Clip()

@@ -22,7 +22,7 @@ It can replace or copy an object and change its colour or material. What is outs
 - What an object casts, such as its shadow, is not found and stays unless you mark it too. A removed or moved object can leave something else in its place.
 - You mark the object, or your own agent finds it when one is connected to the card; no detector or tracker model is loaded.
 - The edit starts from the finished video, not from states kept while it was generated.
-- FreeVideo's video model and its seeds are used, so a seed gives another picture than in FreeDirector.
+- FreeVideo's video model and its seeds are used, so the picture is not the one FreeDirector draws.
 
 ## Development
 

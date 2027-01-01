@@ -28,15 +28,6 @@ INPUTS = [
     # the person's own agent, where one is linked: it finds what is not marked, and looks at what was made
     {'name': 'agent', 'type': 'agent', 'label': 'Agent'},
     {'name': 'span', 'type': 'range', 'of': 'clip', 'optional': True, 'label': t('Part of the video', '哪一段')},
-    {
-        'name': 'seed',
-        'type': 'number',
-        'default': 1,
-        'min': 0,
-        'max': 2147483647,
-        'step': 1,
-        'label': t('Seed', '种子'),
-    },
 ]
 NEEDS = ['words', 'was', 'each']
 
@@ -131,8 +122,8 @@ def edit(given, context, kind=None):
         raise context.refuse(UNCLEAR, at='say')
     span = given.get('span') or {}
     first = span.get('first') or 0
-    seed = 1 if given.get('seed') is None else int(given['seed'])
-    clip = context.video.open(given['clip'], first=first, count=span.get('count'), seed=seed)
+    again = int(getattr(context, 'again', 0) or 0)  # asked for once more: the next way, and another seed
+    clip = context.video.open(given['clip'], first=first, count=span.get('count'), seed=1 + again)
     mask, entry, dy = where['from'] if isinstance(where, dict) else where, {}, 0.0
     phrase = ''
     if asked['kind'] in ('replace', 'look', 'effect'):
@@ -141,7 +132,7 @@ def edit(given, context, kind=None):
     prompt, phrase, was = scene(getattr(clip, 'prompt', None), asked, phrase, written)
     thing = understand.as_written(asked['thing'], prompt) if asked['kind'] in ('move', 'duplicate') else ''
     ways = [way for way in WAYS[asked['kind']] if thing or way[:2] not in STEERED]
-    recipe, attempt, needs = ways[int(getattr(context, 'again', 0) or 0) % len(ways)]
+    recipe, attempt, needs = ways[again % len(ways)]
     made = None
     try:
         if recipe == 'remove_by_layers' and asked['behind']:
