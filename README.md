@@ -24,19 +24,20 @@
   </p>
 </div>
 
-FreeDirector is an agentic video generation and editing system built on latent trajectory control. An AI agent inspects frames, tracks subjects, edits only the target region, and verifies the result while keeping the rest of the shot and audio intact.
+FreeDirector is an agentic video generation and editing system built on [FreeVideo](https://github.com/FlashML-org/FreeVideo) and latent trajectory control. An AI agent inspects frames, tracks subjects, edits only the target region, and verifies the result while keeping the rest of the shot and audio intact.
 
 https://github.com/user-attachments/assets/921512f0-ff7c-4ee8-bc80-736dd35dc9d0
 
 ## About
 
+- **Built on FreeVideo** — Extends [FreeVideo](https://github.com/FlashML-org/FreeVideo) with agentic editing workflows and flexible streaming/offloading support, avoiding heavy multi-GPU or high-VRAM hardware requirements.
 - **Localized latent editing** — Remove, move, mirror, duplicate, replace, or restyle subjects on generated takes or local `.mp4` clips while holding untouched regions and camera motion steady.
 - **Built-in inspection and verification** — Combines detection (Grounding DINO), segmentation and tracking (SAM 3.1 / SAM 2.1), frame sheets, and PSNR/seam checks so agents can verify and refine edits iteratively.
 - **Flexible agent integration** — Run with any OpenAI-compatible vision model via `freedirector edit` / `freedirector agent`, or connect directly to Claude Code, Codex, or any MCP client.
 
 ## Getting Started
 
-Requires **Linux (x86-64)**, **Python 3.12**, **CUDA 13.0** (driver ≥ 580) or **AMD ROCm 7.2**, and ~150 GB free disk for model weights. See [Installation](docs/installation.md) for supported GPU layouts (multi-GPU, single 96 GiB, and single 80 GiB host-streaming) and `pip`/ROCm instructions.
+Requires **Linux (x86-64)**, **Python 3.12**, **CUDA 13.0** (driver ≥ 580) or **AMD ROCm 7.2**, and ~150 GB free disk for model weights. Because FreeDirector is based on [FreeVideo](https://github.com/FlashML-org/FreeVideo), it does not require large multi-GPU clusters or high-VRAM datacenter GPUs. See [Installation](docs/installation.md) for setup, streaming/offloading options, and `pip`/ROCm instructions.
 
 ### Install & Setup
 

@@ -1,16 +1,21 @@
 # Installation and Model Setup
 
-FreeDirector targets **Linux (x86-64)** and **Python 3.12** (`>=3.12,<3.13`)
-with CUDA 13.0 (NVIDIA driver ≥ 580) or AMD ROCm 7.2.
+FreeDirector is built on [FreeVideo](https://github.com/FlashML-org/FreeVideo)
+and targets **Linux (x86-64)** with **Python 3.12** (`>=3.12,<3.13`) and
+CUDA 13.0 (NVIDIA driver ≥ 580) or AMD ROCm 7.2.
 
 ## Requirements
 
-| Configuration | Hardware | Notes |
-| --- | --- | --- |
-| **Multi-GPU / high-VRAM (`freedirector up`)** | 3+ × 80 GiB H100, 4 × 64 GiB MI210, or 1 × 192 GiB MI300X | Fully resident BF16 weights with zero host offloading (`2 × 80 GiB H100` works with `--encoder-gpus 0` for cached prompts) |
-| **Single 96 GiB-class CUDA GPU (`freedirector up`)** | 1 × 96 GiB-class GPU (94 to < 97 GiB reported, ≥ 92 GiB free VRAM) + > 156 GiB available host RAM | Automatic single-device streaming for worker A and encoder E while reserving 8 GiB VRAM for detector/segmenter calls; see [Single-device placement](#single-device-placement) |
-| **Single 80 GiB CUDA GPU (manual host streaming)** | 1 × 80 GiB H100 + ~160+ GiB host RAM | Foreground encoder (`--max-memory-gib 16`) + streamed worker (`--stream`, `FREEDIRECTOR_STREAM_RESIDENT_MIB=4096`); see [Single-device placement](#single-device-placement) |
-| **Storage** | ~150 GB free across `$FREEDIRECTOR_HOME` (default `~/freedirector`) and `$HF_HOME` (default `~/.cache/huggingface`) | ~140 GB for H3 base, VDN adapters, text encoder, preview decoder, Grounding DINO, and segmenter + room for outputs |
+Because FreeDirector is based on [FreeVideo](https://github.com/FlashML-org/FreeVideo)
+and supports host-memory streaming and offloading, it does **not** require large
+multi-GPU setups or high-VRAM datacenter GPUs. Refer to
+[FreeVideo](https://github.com/FlashML-org/FreeVideo) for engine-level
+efficiency details, and run `freedirector up --dry-run` to preview placement on
+your available GPU(s).
+
+- **OS & Python:** Linux (x86-64), Python 3.12 (`>=3.12,<3.13`)
+- **GPU runtime:** CUDA 13.0 (NVIDIA driver ≥ 580) or AMD ROCm 7.2
+- **Storage:** ~150 GB free across `$FREEDIRECTOR_HOME` (default `~/freedirector`) and `$HF_HOME` (default `~/.cache/huggingface`) for model weights and outputs
 
 ---
 
@@ -269,56 +274,31 @@ edit --instruction`, and `fd.Editor`).
 
 ## Single-Device Placement
 
-### Automatic single-GPU `freedirector up` (96 GiB class)
+Because FreeDirector builds on [FreeVideo](https://github.com/FlashML-org/FreeVideo),
+the encoder and worker can run together on a single GPU via host-memory
+streaming and offloading without needing high-VRAM multi-GPU hardware.
 
-With **one selected 96 GiB-class CUDA GPU** (94 to under 97 GiB reported),
-`freedirector up` automatically streams VDN-H3 transformer blocks for short
-shots (such as 56 frames at 768×448). If multiple GPUs are visible, select one
-explicitly with `--gpu` or `FREEDIRECTOR_GPUS` (for example,
-`FREEDIRECTOR_GPUS=0 freedirector up --dry-run`) and leave
-`FREEDIRECTOR_HARNESS_GPU`, `FREEDIRECTOR_STAGE`, `FREEDIRECTOR_STREAM`, and
-`FREEDIRECTOR_STREAM_RESIDENT_MIB` unset for automatic placement.
-
-The default single-device plan checks for at least **92 GiB free VRAM** and
-**> 156 GiB available host RAM** before launch:
-- **62 GiB** for worker A (including `40960 MiB` resident transformer blocks)
-- **16 GiB** for encoder E weights + **6 GiB** workspace (`--encoder-gpus 0` omits E for cached prompts only)
-- **8 GiB** reserved for on-demand detector and segmenter runs
-
-Use one editing process at a time and keep review prefetch and CUDA camera
-fitting off on a single GPU. For manual foreground placement on one GPU, run
-each role in its own terminal:
-
-```bash
-python -m freedirector.prompts serve --name E --gpu 0 --max-memory-gib 16
-python -m freedirector.worker A --gpu 0 --stream
-```
-
-Wait for both roles to appear ready in `freedirector status`. Stop foreground
-processes with `Ctrl-C`. As an alternative to streaming, `--stage N` swaps the
-last `N` transformer blocks with the decoders (requires the full transformer to
-fit during denoising; choose either staging or streaming).
-
-### Single 80 GiB GPU (manual host streaming)
-
-On a single 80 GiB CUDA GPU (such as 1 × H100 with ~160+ GiB host RAM),
-`freedirector up` does not auto-place both roles because its default auto-stream
-plan expects ≥ 92 GiB free VRAM. Start the encoder and streamed worker in the
-foreground with a smaller resident block budget:
+Start with `freedirector up --dry-run` (or select a single device with
+`FREEDIRECTOR_GPUS=0 freedirector up --dry-run`) to inspect automatic
+placement. For manual foreground placement on one GPU with lower VRAM usage,
+start the VRAM-capped prompt encoder and streaming worker in separate
+terminals:
 
 ```bash
 # Terminal 1: VRAM-capped prompt encoder (remaining layers stay in host RAM)
 python -m freedirector.prompts serve --name E --gpu 0 --max-memory-gib 16 --answer-cache-gib 0
 
-# Terminal 2: host-streaming worker (4 GiB resident transformer blocks on GPU; use 0 to minimize VRAM further)
+# Terminal 2: host-streaming worker (tune FREEDIRECTOR_STREAM_RESIDENT_MIB, or set 0 to minimize VRAM)
 FREEDIRECTOR_STREAM=1 FREEDIRECTOR_STREAM_RESIDENT_MIB=4096 \
   python -m freedirector.worker A --gpu 0 --stream
 ```
 
-Wait for both roles to report ready in `freedirector status`. Lowering
-`FREEDIRECTOR_STREAM_RESIDENT_MIB` and `--max-memory-gib` reduces GPU VRAM by
-keeping unquantized BF16 transformer blocks and Qwen3-VL encoder layers in host
-RAM (not disk), so ample host memory (~160+ GiB) is still required.
+Wait for both roles to appear ready in `freedirector status` (stop foreground
+processes with `Ctrl-C`). Lowering `FREEDIRECTOR_STREAM_RESIDENT_MIB` and
+`--max-memory-gib` reduces GPU VRAM footprint by streaming weights from host
+memory. As an alternative to `--stream`, `--stage N` swaps the last `N`
+transformer blocks with the decoders (choose either staging or streaming), and
+`--encoder-gpus 0` omits the encoder when reusing cached prompts.
 
 ### Experimental parallel worker
 
