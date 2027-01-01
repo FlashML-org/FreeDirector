@@ -1,0 +1,103 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "freedirector"
+dynamic = ["version"]
+description = "FreeDirector: Precise and Efficient Video Editing with Latent Control Systems"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+authors = [
+    { name = "Tianrui Feng" },
+    { name = "Shuo Yang" },
+    { name = "Haocheng Xi" },
+    { name = "Bowen Xue" },
+    { name = "Ion Stoica" },
+    { name = "Aditya Akella" },
+    { name = "Chenfeng Xu" },
+]
+keywords = ["video-editing", "diffusion", "video-generation", "agent", "latent-control"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Install the PyTorch wheel for your GPU stack (CUDA 13.0 or ROCm) first, or run
+# `uv sync --python 3.12 --extra cuda` on Linux CUDA 13.0. See docs/installation.md.
+dependencies = [
+    "torch>=2.13,<3",
+    "torchvision>=0.28,<1",
+    "transformers==5.15.0",
+    "accelerate==1.14.0",
+    "peft==0.20.0",
+    "omegaconf==2.3.1",
+    "safetensors>=0.8,<1",
+    "huggingface_hub>=1.33,<2",
+    "einops>=0.8,<1",
+    "pyyaml>=6.0,<7",
+    "numpy>=2.5,<3",
+    "pillow>=12.3,<13",
+    "opencv-python-headless>=4.12",
+    "av>=18.1,!=18.1.0,<19",
+    "tqdm>=4.67,<5",
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+]
+
+[project.optional-dependencies]
+# Numerical kernels for CUDA environments. On ROCm, install with `--no-deps` so
+# PyPI's NVIDIA `triton` does not overwrite `triton-rocm` (handled automatically
+# by `freedirector setup`).
+cuda = ["flashlib==0.4.0"]
+# Backwards-compatible alias; OpenCV is now included in the core dependencies.
+layers = ["opencv-python-headless>=4.12"]
+# Optional CPU keypoint/pose estimator (RTMW-x in paths.POSE).
+# Note: rtmlib lists opencv-python; to avoid duplicate cv2 wheels beside
+# opencv-python-headless, see docs/installation.md#pose--optical-flow.
+pose = ["rtmlib>=0.0.16", "onnxruntime>=1.32"]
+# Development, testing, and packaging tools.
+dev = ["pytest>=8.0", "ruff>=0.8", "build>=1.2"]
+
+[project.urls]
+Homepage = "https://freedirector-ai.github.io/"
+Repository = "https://github.com/FlashML-org/FreeDirector"
+Issues = "https://github.com/FlashML-org/FreeDirector/issues"
+
+[project.scripts]
+freedirector = "freedirector.cli:main"
+
+# `uv sync` on Linux resolves PyTorch wheels from the CUDA 13.0 index.
+# For AMD ROCm or custom PyTorch builds, use `pip` (see docs/installation.md).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.setuptools.dynamic]
+version = { attr = "freedirector.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["freedirector*"]
+
+[tool.setuptools.package-data]
+"freedirector.edit" = ["agent.md"]
+"freedirector.harness" = ["agent.md", "guide.md"]
+"freedirector.video_agent" = ["playbook.md", "layers.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120

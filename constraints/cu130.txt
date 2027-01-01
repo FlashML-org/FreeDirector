@@ -1,0 +1,22 @@
+# Verified known-good package versions for Linux x86-64 + Python 3.12 + CUDA 13.0.
+# Usage:
+#   pip install torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cu130
+#   pip install -e ".[cuda]" -c constraints/cu130.txt
+torch==2.13.0
+torchvision==0.28.0
+transformers==5.15.0
+accelerate==1.14.0
+peft==0.20.0
+omegaconf==2.3.1
+safetensors==0.8.0
+huggingface-hub==1.33.0
+einops==0.8.2
+PyYAML==6.0.5
+numpy==2.5.4
+pillow==12.3.0
+opencv-python-headless==5.1.0.95
+av==18.1.1
+tqdm==4.70.1
+fastapi==0.165.2
+uvicorn==0.56.0
+flashlib==0.4.0

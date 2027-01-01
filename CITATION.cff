@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use FreeDirector in your work, please cite the project homepage."
+type: software
+title: "FreeDirector: Precise and Efficient Video Editing with Latent Control Systems"
+url: "https://freedirector-ai.github.io/"
+license: Apache-2.0
+authors:
+  - given-names: Tianrui
+    family-names: Feng
+  - given-names: Shuo
+    family-names: Yang
+  - given-names: Haocheng
+    family-names: Xi
+  - given-names: Bowen
+    family-names: Xue
+  - given-names: Ion
+    family-names: Stoica
+  - given-names: Aditya
+    family-names: Akella
+  - given-names: Chenfeng
+    family-names: Xu

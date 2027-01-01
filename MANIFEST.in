@@ -1,0 +1,7 @@
+include README.md CONTRIBUTING.md CITATION.cff LICENSE NOTICE THIRD_PARTY_NOTICES.md requirements.txt
+include assets/freedirector-logo-light.svg assets/freedirector-logo-dark.svg
+recursive-include constraints *.txt
+recursive-include docs *.md
+recursive-include scripts *.py
+recursive-include examples *.py
+recursive-include tests *.py

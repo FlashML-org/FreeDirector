@@ -1,0 +1,22 @@
+# Python environments and build output
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.coverage
+.pytest_cache/
+
+# Local configuration, checkpoints and generated sessions
+.env
+.env.*
+/models/
+/runs/
+/run/
+/logs/
+/sessions/
+*.safetensors
+*.ckpt
+*.pt
+*.pth

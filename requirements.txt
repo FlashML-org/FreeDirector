@@ -1,0 +1,9 @@
+# FreeDirector Python dependencies are declared in pyproject.toml.
+#
+# Recommended with uv (Linux + CUDA 13.0):
+#   uv sync --python 3.12 --extra cuda
+#
+# Or with pip (after installing PyTorch for your CUDA/ROCm driver; see docs/installation.md):
+#   python -m pip install -e ".[cuda]" -c constraints/cu130.txt   # CUDA 13.0
+#   python -m pip install -r requirements.txt                     # core package (install flashlib via `freedirector setup`)
+-e .
