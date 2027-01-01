@@ -91,10 +91,10 @@ For more details:
 ## Citation
 
 ```bibtex
-@misc{freedirector2026,
+@misc{freedirector2027,
   title={{FreeDirector}: Precise and Efficient Video Editing with Latent Control Systems},
   author={Feng, Tianrui and Yang, Shuo and Xi, Haocheng and Xue, Bowen and Stoica, Ion and Akella, Aditya and Xu, Chenfeng},
-  year={2026},
+  year={2027},
   url={https://freedirector-ai.github.io/}
 }
 ```
