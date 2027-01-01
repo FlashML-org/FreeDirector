@@ -25,6 +25,8 @@ INPUTS = [
         'label': t('What to change', '要怎么改'),
         'placeholder': t('What to change, such as "make the teapot golden"', '要怎么改，例如“把茶壶改成金色的”'),
     },
+    # the person's own agent, where one is linked: it finds what is not marked, and looks at what was made
+    {'name': 'agent', 'type': 'agent', 'label': 'Agent'},
     {'name': 'span', 'type': 'range', 'of': 'clip', 'optional': True, 'label': t('Part of the video', '哪一段')},
     {
         'name': 'seed',
@@ -207,6 +209,45 @@ def ask(given):
     ]
 
 
+def look(given, answer):
+    """What the person's own agent is asked of the video that was made, in the project's words (check_place and check_change of
+    freedirector/harness/verification/verify.py); None for a kind the project has no such questions for."""
+    import freedirector_original as original
+    import understand
+
+    where = given.get('where') or {}
+    moved = bool(where.get('dx') or where.get('dy')) if isinstance(where, dict) else False
+    asked = understand.understood(str(given.get('say') or '').strip(), moved, answer)
+    bare = lambda said: re.sub(
+        r'^(?:the|a|an|his|her|their|its|my|your|our)\s+', '', said.strip().strip('.'), flags=re.I
+    )
+    kind, words = asked['kind'], dict(w=bare(asked['thing']), t=bare(asked['new']))
+    verify = original.load().verify
+    if kind not in ('remove', 'replace', 'look') or not words['w'] or kind != 'remove' and not words['t']:
+        return None
+    if kind == 'remove':
+        questions, told = (
+            verify.PLACE,
+            'The first image is the original, the second the same picture with the {w} removed.',
+        )
+        must = ('still_there', 'new_thing', 'swapped', 'empty')
+    else:
+        if kind == 'look':
+            kind = 'recolor' if set(words['t'].lower().split()) <= understand.COLOURS else 'restyle'
+        questions, must = verify.CHANGE[kind], ('is_there', 'old_left', 'damage')
+        told = (
+            'The first image is the original, the second the edited one. The request was "' + verify.ASKED[kind] + '".'
+        )
+    return {
+        'told': told.format(**words),
+        'questions': [
+            {'text': text.format(**words), 'good': 'yes' if sign > 0 else 'no', 'must': name in must}
+            for name, (sign, text) in questions.items()
+        ],
+        'at': [1 / 6, 1 / 2, 5 / 6],
+    }
+
+
 def register(api):
     api.node(
         'modify',
@@ -216,6 +257,7 @@ def register(api):
         inputs=INPUTS,
         ask=ask,
         again=True,
+        look=look,
         described='after',
         outputs=[{'name': 'video', 'type': 'video', 'label': t('Video', '视频')}],
         run=edit,

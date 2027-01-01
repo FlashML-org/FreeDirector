@@ -23,6 +23,7 @@ MODULES = dict(
     kinds='harness.rendering.kinds',
     rewording='harness.targeting.rewording',
     worker='worker',
+    verify='harness.verification.verify',
 )
 
 

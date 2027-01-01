@@ -20,6 +20,10 @@ import understand  # noqa: E402
 PROMPT = 'A red ball lies on the grass in the sun.'
 
 
+def engine_modules():
+    return layer.original.load()
+
+
 def selected(clip, x=400, moving=0):
     """An upright object of 120 x 200 pixels, going `moving` pixels to the right over the clip."""
     mask = np.zeros((clip.grid.frames, clip.grid.height, clip.grid.width), bool)
@@ -90,7 +94,7 @@ class Edits(unittest.TestCase):
 
     def test_one_function_with_a_place_and_a_sentence(self):
         self.assertEqual(list(self.nodes), ['modify'])
-        self.assertEqual([row['name'] for row in self.node['inputs']], ['clip', 'where', 'say', 'span', 'seed'])
+        self.assertEqual([row['name'] for row in self.node['inputs']], ['clip', 'where', 'say', 'agent', 'span', 'seed'])
 
     def film(self, travel, pan=0):
         """A dark box with a shadow below it crosses a room: (pictures, masks, the room)."""
@@ -588,6 +592,25 @@ class Films(unittest.TestCase):
                 self.assertEqual(len(layer.pictures(path, 48, 0, 'gray')), 48)
                 with self.assertRaises(layer.Cannot):
                     layer.pictures(path, 90, 0, 'gray')
+
+
+class Looked(unittest.TestCase):
+    def test_what_is_asked_of_a_finished_video_is_the_projects_own(self):
+        verify = engine_modules().verify
+        asked = lambda **answer: engine.look(dict(say='x', where={}), dict(dict(scene='', new='', colour=''), **answer))
+        gone = asked(kind='remove', thing='the green chair')
+        self.assertEqual(
+            [q['text'] for q in gone['questions']], [q.format(w='green chair') for _, q in verify.PLACE.values()]
+        )
+        self.assertEqual([q['good'] for q in gone['questions']], ['no', 'no', 'no', 'yes', 'no', 'yes'])
+        self.assertEqual([q['must'] for q in gone['questions']], [True] * 4 + [False] * 2)
+        for new, change in (('golden', 'recolor'), ('wooden', 'restyle')):
+            look = asked(kind='look', thing='teapot', new=new)
+            self.assertIn(verify.ASKED[change].format(w='teapot', t=new), look['told'])
+        self.assertEqual(len(asked(kind='replace', thing='teapot', new='a brown bear')['questions']), 4)
+        for kind in ('move', 'duplicate', 'effect', 'count', 'mirror'):
+            self.assertIsNone(asked(kind=kind, thing='teapot', new='steam'), kind)
+        self.assertIsNone(engine.look(dict(say='remove it', where={}), None))  # nobody said what it is
 
 
 class Apart(unittest.TestCase):
