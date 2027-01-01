@@ -1,0 +1,45 @@
+{
+  "id": "freevideo/freedirector",
+  "name": "FreeDirector",
+  "version": "0.1.0",
+  "api": 2,
+  "requires_freevideo": ">=0.9.2",
+  "kinds": [
+    "node"
+  ],
+  "author": "Tianrui Feng et al.",
+  "description": "Mark something in a video and describe the change.",
+  "usage": {
+    "text": "1. Choose \"Edit video\" for a video, or put the video on the canvas and connect it to \"Edit video\".\n2. Mark the thing to change. To move it, drag it to its new place.\n3. Say what to change, such as \"make the teapot golden\", then generate. Everything outside the marked place stays as it was."
+  },
+  "workflows": [
+    {
+      "file": "freevideo_plugin/workflows/edit.freevideo.json",
+      "label": {
+        "en": "Edit video",
+        "zh-Hans": "视频编辑"
+      },
+      "picture": "freevideo_plugin/workflows/table.webp",
+      "media": {
+        "c0": {
+          "file": "freevideo_plugin/workflows/table.mp4",
+          "from": "Made with FreeVideo",
+          "licence": "Apache-2.0"
+        }
+      }
+    }
+  ],
+  "engine": {
+    "entry": "freevideo_plugin/engine.py"
+  },
+  "icon": "freevideo_plugin/icon.png",
+  "licence": "Apache-2.0",
+  "permissions": [],
+  "i18n": {
+    "zh-Hans": {
+      "name": "FreeDirector",
+      "description": "在视频里标出要改的地方，写下怎么改。",
+      "usage": "1. 给一段视频选“视频编辑”，或者把视频放到画布上，连到“视频编辑”。\n2. 标出要改的东西；要移动它，就把它拖到新位置。\n3. 写一句要怎么改，例如“把茶壶改成金色的”，再点生成。没标的地方保持原样。"
+    }
+  }
+}

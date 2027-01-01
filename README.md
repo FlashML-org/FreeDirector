@@ -9,7 +9,8 @@
     | <a href="https://freedirector-ai.github.io/essay.html"><b>Essay</b></a>
     | <a href="docs/installation.md"><b>Installation</b></a>
     | <a href="docs/AGENTS.md"><b>Agent Guide</b></a>
-    | <a href="docs/README.md"><b>Docs</b></a> |
+    | <a href="docs/README.md"><b>Docs</b></a>
+    | <a href="#use-with-freevideo"><b>FreeVideo Engine</b></a> |
   </p>
 
   <p>
@@ -80,6 +81,14 @@ freedirector edit input.mp4 \
 ```bash
 freedirector launch claude   # or: freedirector launch codex
 ```
+
+### Use with FreeVideo
+
+1. Install FreeVideo for [Windows or Linux](https://github.com/FlashML-org/FreeVideo#getting-started).
+2. Open **Plugins** in FreeVideo, press **Install** at the top right, paste `https://github.com/FlashML-org/FreeDirector`, and press **Install**.
+3. Open **Canvas**. Under **Workflows** on the left, click **Edit video** below FreeDirector, put in your own video, mark what to change, and press **Generate**.
+
+See [FreeDirector in FreeVideo](freevideo_plugin/README.md).
 
 For more details:
 
