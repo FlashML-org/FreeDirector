@@ -52,7 +52,7 @@ Runs FreeDirector's edit recipes directly inside [FreeVideo](https://github.com/
 2. Open **Plugins** in FreeVideo, press **Install** at the top right, paste `https://github.com/FlashML-org/FreeDirector`, and press **Install**.
 3. Open **Canvas**. Under **Workflows** on the left, click **Edit video** below FreeDirector, put in your own video, mark what to change (or connect your own Agent card to locate the subject and review the result), and press **Generate**.
 
-See [FreeDirector in FreeVideo](freevideo_plugin/README.md) ([中文](freevideo_plugin/README.zh.md)) for usage details and differences from the standalone engine.
+See [FreeDirector in FreeVideo](freevideo_plugin/README.md) ([中文](freevideo_plugin/README.zh.md)) for usage details and differences from the standalone engine, and [FreeVideo Plugins](https://github.com/FlashML-org/FreeVideo-plugins) for the FreeVideo plugin ecosystem and plugin guides.
 
 ### Standalone Engine (Linux, CLI & MCP)
 
