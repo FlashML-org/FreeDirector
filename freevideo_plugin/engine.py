@@ -23,7 +23,7 @@ INPUTS = [
         'lines': 2,
         'main': True,
         'label': t('What to change', '要怎么改'),
-        'placeholder': t('Try "make the teapot golden"', '要怎么改，例如“把茶壶改成金色的”'),
+        'placeholder': t('Try "make the chair red"', '要怎么改，例如“把椅子改成红色”'),
     },
     # the person's own agent, where one is linked: it finds what is not marked, and looks at what was made
     {'name': 'agent', 'type': 'agent', 'label': 'Agent'},

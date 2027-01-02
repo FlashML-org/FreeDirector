@@ -10,7 +10,7 @@
   "author": "Tianrui Feng et al.",
   "description": "Mark something in a video and describe the change.",
   "usage": {
-    "text": "1. Choose \"Edit video\" for a video, or put the video on the canvas and connect it to \"Edit video\".\n2. Mark the thing to change. To move it, drag it to its new place.\n3. Say what to change, such as \"make the teapot golden\", then generate. Everything outside the marked place stays as it was."
+    "text": "1. Choose \"Edit video\" for a video, or put the video on the canvas and connect it to \"Edit video\".\n2. Mark the thing to change. To move it, drag it to its new place.\n3. Say what to change, such as \"make the chair red\", then generate. Everything outside the marked place stays as it was."
   },
   "workflows": [
     {
@@ -39,7 +39,7 @@
     "zh-Hans": {
       "name": "FreeDirector",
       "description": "在视频里标出要改的地方，写下怎么改。",
-      "usage": "1. 给一段视频选“视频编辑”，或者把视频放到画布上，连到“视频编辑”。\n2. 标出要改的东西；要移动它，就把它拖到新位置。\n3. 写一句要怎么改，例如“把茶壶改成金色的”，再点生成。没标的地方保持原样。"
+      "usage": "1. 给一段视频选“视频编辑”，或者把视频放到画布上，连到“视频编辑”。\n2. 标出要改的东西；要移动它，就把它拖到新位置。\n3. 写一句要怎么改，例如“把椅子改成红色”，再点生成。没标的地方保持原样。"
     }
   }
 }

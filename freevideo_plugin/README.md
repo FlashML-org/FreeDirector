@@ -12,7 +12,7 @@ This plugin runs FreeDirector's edits in [FreeVideo](https://github.com/FlashML-
 
 1. Choose **Edit video** for a video, or connect the video to it on the canvas.
 2. Mark what to change. To move something, drag it to its new place.
-3. Say what to change, such as "make the teapot golden", then generate.
+3. Say what to change, such as "make the chair red", then generate.
 
 It can replace or copy an object and change its colour or material. What is outside the marked place stays as it was. If the result is not right, **Try another way** draws it with another method. The example workflow on the plugin's page can be opened on the canvas.
 
