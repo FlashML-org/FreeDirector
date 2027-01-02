@@ -249,6 +249,7 @@ def replay(path, dry_run=False, worker=None, timeout=3600):
                 cached = client.record(name)
                 if cached and cached["job"].get("input_sha256") != value:
                     raise ToolError(f"cached import {name} lacks the required SHA-256. Use a fresh id")
+    from freedirector.harness.jobs import queues_job
     calls = [_recorded_call(c) for c in _paths(calls, RUNS_VAR, RUNS)]
     report, pending = [], {}                      # pending: job id -> the entry of the call that queued it
     receipts = {}
@@ -259,7 +260,8 @@ def replay(path, dry_run=False, worker=None, timeout=3600):
         produced = (c.get("result") or {}).get("receipt") if c["tool"] == "hold_static" else None
         if produced and not dry_run:
             receipts[produced] = None
-        if worker and "worker" in getattr(TOOLS.get(c["tool"]), "parameters", {}).get("properties", {}):
+        if (worker and "worker" in getattr(TOOLS.get(c["tool"]), "parameters", {}).get("properties", {})
+                and (c["tool"] != "rotate_subject" or queues_job(c["tool"], args))):
             args["worker"] = worker
         entry = {"call": i, "tool": c["tool"]}
         report.append(entry)

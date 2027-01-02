@@ -24,14 +24,19 @@ This prints the source job and the expanded worker request without submitting ei
 
 **Move with an umbrella.** The query `woman. umbrella.` and `group=True` ask for both subjects. Inspect the selection through the shot, including the narrow handle. A scene with several people or umbrellas needs a more specific selection. The move shifts the selected cells together with their noise. The fill policy can use frames that reveal the street, or borrow nearby background where coverage is poor. The editable region covers both positions. At each remaining step the hold restores the surrounding latent cells from the source trajectory. Decoding, feathering and compression can still change nearby pixels.
 
+## Turn a subject
+
+On an original generated take, use [Repose](repose.md) to turn one tracked subject under a fixed camera. Inspect the projected outline and newly exposed regions before requesting a 4 NFE branch.
+
 ## How it looks
 
 | Example | Try it | What to inspect |
 | --- | --- | --- |
 | Look | `python examples/operators.py look` | Change the cyclist's coat from yellow to red. Check the fabric, folds and motion of the arms. |
 | Effect | `python examples/operators.py effect` | Add white steam above a model train. Check whether the plume stays attached to the moving chimney. |
+| [Relight](relight.md) | `python examples/operators.py relight` | Generated take only. Turn overcast daylight into a sunset. Check the gait, rim light and reflections on the sand. |
 
-These two examples use `flowedit` to compare source and target predictions at matching noise levels. Effect extends the editable region along the subject's path. For a simple recolor on a filmed shot, try reusing the source pixels first. The `draft_tint` tool returns a painted layer and masks suitable for `composite`. FlowEdit is optional.
+Look and Effect use `flowedit` to compare source and target predictions at matching noise levels. Effect extends the editable region along the subject's path. For a simple recolor on a filmed shot, try reusing the source pixels first. The `draft_tint` tool returns a painted layer and masks suitable for `composite`. FlowEdit is optional.
 
 ## What it is
 
@@ -95,4 +100,4 @@ Inspect `layer.warnings` and `layer.unknown_share` for gaps that the source coul
 python -m unittest discover -s tests -p test_examples.py -v
 ```
 
-The tests expand all nine requests through the registry and plan a padded import from a tiny synthetic video. With OpenCV installed, an additional test supplies the synthetic object's exact track, creates the background and cutout, composites two variants, exports them and checks their decoded positions.
+The tests expand every generated example through the registry and plan a padded import from a tiny synthetic video. With OpenCV installed, an additional test supplies the synthetic object's exact track, creates the background and cutout, composites two variants, exports them and checks their decoded positions.

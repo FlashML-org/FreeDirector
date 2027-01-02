@@ -262,6 +262,14 @@ def _pixel_finish(args, folder):
 def expand(card, supplied, folder):
     """Expand defaults and timelines. The session resolves handles and checks the resulting call."""
     args = {**card.defaults, **supplied}
+    if card.tool == "relight":
+        if args["mode"] != card.defaults["mode"]:
+            raise ToolError("Choose the lighting recipe for the requested mode.")
+        if {"before", "phrase"} & args.keys():
+            if "prompt" in args or args["mode"] == "fade":
+                raise ToolError("Use before and phrase only in place of a target lighting prompt.")
+            source = _job(args.get("source"), "source")
+            args["prompt"] = takes.replace_words(source, args.pop("before", None), args.pop("phrase", None), False)
     if card.tool == "composite" and args.get("base_video") and args.get("keep"):
         args.setdefault("keep_source", "base_video")
     if card.key == "pixel_finish":

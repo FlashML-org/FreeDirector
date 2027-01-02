@@ -8,10 +8,12 @@ from copy import deepcopy
 import re
 
 from freedirector.harness import TOOLS
+from freedirector.harness.jobs import NATIVE_TRAJECTORY_TOOLS
 from freedirector.harness.rendering import ladders
 
 from . import bind
 from .topics import CARDS, GROUPS, PARENT
+from .topics.edit import MENUS
 
 
 _COLOUR = (r"(?:red|orange|yellow|green|blue|purple|pink|black|white|gr[ae]y|brown|cyan|"
@@ -111,6 +113,8 @@ _CONTROL_REQUIRES = {"open_span": ("import_video",)}
 class Planner:
     def __init__(self, enabled, *, native=False, file=False, controls=()):
         self.enabled = frozenset(enabled)
+        if not native or file:
+            self.enabled -= NATIVE_TRAJECTORY_TOOLS
         self.controls = {
             t["function"]["name"]: t["function"]["parameters"]
             for t in controls
@@ -179,6 +183,17 @@ class Planner:
         if text in FIX_QUERIES:
             return dict(origin=self.origin, fixes=_fixes_table(),
                         note="Shared repair table (ladders.FIXES). Also browse edit_recipe('recover') or guide().")
+        if text in MENUS:
+            choices = [c for c in MENUS[text].cards if c.key in self.cards]
+            if choices:
+                single = len({c.tool for c in choices}) == 1
+                show_modes = single and len(choices) > 1
+                methods = {c.key: c.defaults.get("mode", c.tool) if show_modes else c.tool for c in choices}
+                menu = dict(origin=self.origin, methods=methods, when={c.key: c.tip for c in choices},
+                            note="Choose by what should move or change. Use edit_recipe(query=key) for the steps.")
+                if single:
+                    menu["tool"] = choices[0].tool
+                return menu
         if text in self.enabled and text not in PARENT:
             # A raw operation often has several recipes with incompatible modes.
             methods = {c.key: c.defaults.get("mode") or c.tip for c in self.cards.values() if c.tool == text}

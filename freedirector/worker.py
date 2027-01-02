@@ -25,6 +25,10 @@ Job kinds (JSON):
                mask and state_ops: every edit in one pass, each held on the source until its own entry step
                (Worker.session); `preview_at`: steps at which each edit's prediction is written beside the
                source's while the job runs (Worker.observer)
+    branch with `pose_guide`: projected RGB and surface correspondence from rotate_subject.
+               Use a complete native VDN-H3 source, start 4 and keep_audio.
+    branch with `relight`: fixed/follow guide the entry state using the floor spot and foreground of this
+               shot. fade interpolates the take and its lighting donor at a common entry step.
     branch with `flowedit`: {seed, source_prompt, redraw}: FlowEdit inside mask from start (Worker.flowedit);
                redraw {strength, state_ops, region_bias, lock} blends in the replacement's redraw (Worker.redraw)
     import     path, prompt, start_s, span_s, width, height, frames, seed   (a video from outside as a take)
@@ -553,6 +557,10 @@ class Worker(Masks):
                 and kind in ("generate", "explore", "branch", "harmonize", "recanvas", "decode_steps", "early_check")):
             raise ValueError(f"{job['source']} keeps the states of a {take_steps(src)}-step trajectory and this "
                              f"worker runs {self.model} in {self.steps} steps (FREEDIRECTOR_MODEL)")
+        if "pose_guide" in job:
+            from freedirector.inference import pose_branch
+
+            pose_branch.validate(job, src, self.steps)
         unmapped = sorted(set(job) & set(VDN_ONLY)) if self.steps != sampler.VDN_STEPS else []
         if unmapped:
             raise ValueError(f"{unmapped} name steps of VDN-H3's 8 and are not mapped to {self.model}'s {self.steps}")
@@ -621,6 +629,30 @@ class Worker(Masks):
                 x, xa = entering[start]["x"].float(), entering[start]["xa"].float()
             if "state" in job:
                 x = handed_state(job["state"], x)
+            if "pose_guide" in job:
+                hook = pose_branch.prepare(self.gen, cv, job["pose_guide"], src, record)
+                x = hook.entry(start, sig[start])
+                lat, moved_eps = hook.region, hook.eps
+                editable_tok = rendered_tokens(lat)
+            if "relight" in job:
+                from freedirector.control import relight
+                t0 = time.perf_counter()
+                spec = job["relight"]
+                if spec["mode"] == "fade":
+                    target = load_traj(spec["donor"])
+                    if target["geometry"] != src["geometry"] or take_steps(target) != self.steps:
+                        raise ValueError("relight donor has a different canvas or schedule")
+                    other = {s["step"]: s for s in target["states"]}[start]["x"]
+                    x = relight.fade(x, other, cv.frames, spec["time"])
+                    del target, other
+                elif spec["mode"] in ("fixed", "follow"):
+                    rgb = relight.samples(os.path.join(job_dir(job["source"]), "video.mp4"), cv.frames, src["video"])
+                    x, centers = relight.spotlight(x, src["video"], sig[start], rgb, spec)
+                    record["light_center_x"] = centers.tolist()
+                    del rgb
+                else:
+                    raise ValueError("unknown relight guide")
+                record["relight_s"] = time.perf_counter() - t0
             if job.get("flip"):
                 x = x.flip(-1)                     # mirror the state (signal and noise together)
                 if xa is not None:
@@ -707,7 +739,9 @@ class Worker(Masks):
         # Freeze the actual resolved masks, including protected cells and any later refines. An audit
         # cannot trust paths that a subsequent run may overwrite, or the coarser editable_tok.pt.
         support = None
-        if (kind in ("branch", "repair") and src is not None and "mask" in job
+        if "pose_guide" in job:
+            support = Support(self.steps, [start], [lat], [None])
+        elif (kind in ("branch", "repair") and src is not None and "mask" in job
                 and plate_tok is None and until == self.steps):
             support = Support(self.steps, [start], [lat], [band])
         elif kind == "branch" and session is not None and "resume_from" not in job:

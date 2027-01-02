@@ -13,7 +13,7 @@ import sys
 from freedirector.edit.execution import session
 from freedirector.runtime.env import ENV
 from freedirector.harness import call as local
-from freedirector.harness.jobs import WAITED, made_files, wait_args, waited
+from freedirector.harness.jobs import made_files, queues_job, wait_args, waited
 
 GROUNDED = {}        # Qwen3-VL's groundings and a clip's scene words asked in this process, by their call (JSON text)
 
@@ -53,7 +53,7 @@ def _run(name, args, dry_run):
     if not server:
         with contextlib.redirect_stdout(sys.__stderr__), contextlib.redirect_stderr(sys.__stderr__):
             return local(name, args, dry_run=dry_run)
-    if dry_run or name not in WAITED or args.get("wait") is False:
+    if dry_run or not queues_job(name, args) or args.get("wait") is False:
         return _remote(server, name, args, dry_run, traced=True)
     queued = _remote(server, name, {**args, "wait": False}, dry_run, traced=True)
     done = _remote(server, "wait", wait_args(queued["job"], args, 1800), dry_run, traced=False)

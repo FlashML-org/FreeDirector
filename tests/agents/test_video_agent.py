@@ -15,6 +15,7 @@ import numpy as np
 from freedirector import agent
 from freedirector.film import soundtrack
 from freedirector.harness import TOOLS
+from freedirector.harness.jobs import NATIVE_TRAJECTORY_TOOLS
 from freedirector.video_agent import catalog
 from freedirector.video_agent.session import source
 from freedirector.video_agent.recipes import Planner
@@ -72,9 +73,14 @@ class Discovery(unittest.TestCase):
     def test_every_tool_is_listed_once_and_found_by_name(self):
         names = {n for n, tool in TOOLS.items() if tool.fn.__module__.startswith("freedirector.")}
         self.assertCountEqual(sum(catalog.GROUPS.values(), ()), names)
+        native = Planner(TOOLS, native=True)
         for name in names:
-            self.assertEqual(next(iter(catalog.search(self.file, name))), name)
-            self.assertEqual(next(iter(catalog.search(self.file, f"{name} parameters for a video clip"))), name)
+            for query in (name, f"{name} parameters for a video clip"):
+                self.assertEqual(next(iter(catalog.search(native, query))), name)
+                if name in NATIVE_TRAJECTORY_TOOLS:
+                    self.assertNotIn(name, catalog.search(self.file, query))
+                else:
+                    self.assertEqual(next(iter(catalog.search(self.file, query))), name)
         subset = {"frames", "branch", "new_tool"}
         self.assertCountEqual(sum(catalog.groups(subset).values(), []), subset)
 

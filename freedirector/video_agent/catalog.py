@@ -14,7 +14,8 @@ GROUPS = {
     "Locate and protect": ("ground", "detect", "locate", "make_mask", "guarded_region", "sweep_mask"),
     "Remove and restore": ("layer_remove", "layer_retouch", "cast", "plate_complete", "remove_by_layers",
                            "remove_by_repair", "hole_phrases"),
-    "Appearance": ("draft_tint", "restyle_by_draft", "restyle_by_repair", "flowedit", "colour",
+    "Repose": ("rotate_subject",),
+    "Appearance": ("draft_tint", "restyle_by_draft", "restyle_by_repair", "relight", "flowedit", "colour",
                    "fuller_words"),
     "Placement and local edits": ("place_reference", "edit_region"),
     "Branch inputs": ("reference_shot", "reference_path", "warp_entry", "feature_entry"),
@@ -37,6 +38,7 @@ def groups(enabled):
 
 # Required arguments come from the registry. Keep mode-specific inputs, costs and effects here.
 NOTES = {
+    "rotate_subject": "Generated shot. Turn one tracked subject in place. Preview before a latent render.",
     "place_reference": "Place a detail (carry), bend a tracked patch (warp with lift and radius) or replace "
                  "an aligned shot. One render (8-start NFE) returns a job with saved checks.",
     "edit_region": "Local redraw (fix/replace) or refill needs a box or region. Guided transfer needs a box and "
@@ -65,6 +67,8 @@ NOTES = {
                          "(change='replace', default start=0 from noise, 1 pass; optional rgb needs start>=1) or "
                          "a new surface/material (change='restyle'/'recolor', default start=4, 2 passes). "
                          "protect=subject parts held, leave=foreground restored after render. Returns take_job and look.",
+    "relight": "Generated takes only, with audio held. fixed/follow use a floor spotlight (2 NFE), local an emitter "
+               "and spill (7), scene FlowEdit (14), fade a saved light branch (2). VDN defaults.",
     "flowedit": "Change a look or effect with prompt or prompt_file. Costs 1-3 NFE per step by strength. "
                 "Returns a job, masks and checks when waiting.",
     "branch": "Denoise from stored state. Supports state_ops (remove, move, recolor), steering and multiple edits. "
@@ -84,6 +88,7 @@ NOTES = {
 }
 
 ALIASES = {
+    "rotate_subject": "repose turn object rotation subject pose yaw pitch depth",
     "layer_remove": "layers removal erase delete deleting occlusion unwanted moving camera pan flow instance "
                     "select pick bystander rider aligned parts",
     "layer_retouch": "layers retouch cleanup fix ghost seam edge edges copy donor frame polygon residue artifact patch",
@@ -95,7 +100,8 @@ ALIASES = {
                         "camera flow instance select bystander rider",
     "restyle_by_draft": "color colour tint recolor change texture clothing material",
     "restyle_by_repair": "replace replacement costume character animal change texture clothing material restyle",
-    "flowedit": "style recolor colour color effects lighting relight",
+    "relight": "lighting relight spotlight follow spot headlight sunset day to night reflections fade",
+    "flowedit": "style recolor colour color effects",
     "frames": "zoom crop inspect image closeup compare",
     "detect": "detection boxes instances object moving objects",
     "ground": "track object tracking instance locate identify",
@@ -110,6 +116,7 @@ ALIASES = {
 
 # Unsegmented Chinese queries can mix tool names and task terms. Match concepts, never asset names.
 ZH = {
+    "rotate_subject": "物体旋转 转动物体 旋转主体 改变朝向",
     "frames": "放大 局部特写 看图 取帧 逐帧 画面 关键帧",
     "find_shots": "切镜 镜头切换 转场 分镜 切点",
     "layer_remove": "移除 去掉 去除 擦除 删除 实例 遮挡 路人 旁观者",
@@ -119,7 +126,8 @@ ZH = {
     "draft_tint": "改色 颜色 调色 换色 试色 染色",
     "restyle_by_draft": "改色 换色 材质 换装",
     "composite": "合成 贴回 叠加 混合 原片 像素",
-    "flowedit": "风格 打光 布光 光照 光效 特效",
+    "relight": "打光 布光 光照 重打光 追光 聚光灯 车灯 日落 昼转夜 渐亮",
+    "flowedit": "风格 光效 特效",
     "place_reference": "动作 形变 跟踪 搬移 替换镜头 参考镜头",
     "edit_region": "多处 多个区域 多区域 局部重绘 同时 替换 供体 合并",
     "reference_path": "路径 轨迹 搬移 运动路径",

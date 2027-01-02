@@ -44,6 +44,11 @@ class Recipes(unittest.TestCase):
             registered_delta=dict(patch, box=frame, donor="alt", base="root"),
             replace_angle=dict(patch, reference="alt"),
             hybrid_restyle=dict(subject, rgb=[.2, .3, .4], prompt="A wool coat.", phrase="wool coat"),
+            scene_light=dict(source="src", prompt="Evening light."),
+            follow_spot=dict(source="src", prompt="A moving spotlight.", floor=.75),
+            fixed_spot=dict(source="src", prompt="A fixed spotlight.", center=[.4, .8]),
+            local_light=dict(source="src", prompt="A warm light.", mask=mask),
+            light_fade=dict(source="src", donor="lit", time=[.25, .7]),
             look_and_style=dict(source="src", prompt="A wool coat.", edits=[
                 dict(name="coat", query="coat", time=[0, .75], kind="look", phrase="wool coat")]),
             cross_shot_identity=dict(video="src", words="blue coat", shot_ids=[1, 2]),
@@ -62,7 +67,7 @@ class Recipes(unittest.TestCase):
                                     start=5, start_reason="Retain the face."))
         for key, values in cases.items():
             with self.subTest(key=key):
-                box = generated if key.startswith("latent_") else imported
+                box = generated if key in generated.planner.cards and key not in imported.planner.cards else imported
                 method = box.planner.lookup(key)["recipes"][key]
                 send.reset_mock()
                 result = box.call("tool_call", dict(recipe=key, args=values, dry_run=True))
@@ -701,7 +706,7 @@ class Recipes(unittest.TestCase):
 
         all_controls = controls(agent.fn)
         full = recipes.Planner(TOOLS, file=True, controls=all_controls)
-        self.assertEqual(len(TOOLS), 61)
+        self.assertEqual(len(TOOLS), 63)
         self.assertEqual(len(full.cards), 63)
         self.assertIn("open_span", full.controls)
         self.assertEqual(full.lookup("story_beats")["recipes"]["story_beats"]["direct"]["name"], "open_span")

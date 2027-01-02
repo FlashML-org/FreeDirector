@@ -65,7 +65,7 @@ def contract(name):
     for section in (props, definitions.get("edit", {}).get("properties", {}) if name == "branch" else {}):
         if "state_ops" in section:
             section["state_ops"] = {"anyOf": [section["state_ops"], OP_REF]}
-    if name in ("branch", "repair"):
+    if name in ("branch", "repair", "relight"):
         definitions["mask_ref"] = BRANCH_MASK_REF
         for section, fields in ((props, ("mask",)), (definitions.get("edit", {}).get("properties", {}), ("mask",)),
                                 (definitions.get("state op", {}).get("properties", {}),
@@ -140,6 +140,7 @@ class Toolbox:
                       if file_controls else [])
         self.planner = recipes.Planner(self.names, native=native, controls=self.tools,
                                        file=bool(getattr(session.a, "video", None)))
+        self.names.intersection_update(self.planner.enabled)
         self.flags = {}
         self.shown_plans = set()
         self.recent_paint = []
@@ -311,6 +312,9 @@ class Toolbox:
             self.session.fixed(name, values)
         values = recipes.bind.expand(card, values, self.folder)
         result = self.bound(name, values, dry or None, full)
+        if recipe == "object_pose" and not dry and not self.session.a.dry_run_only:
+            from .recipes.topics.edit.repose import after_projection
+            return after_projection(args or {}, result)
         if recipe == "shot_subject" and not dry and not result.get("error"):
             return workflows.subject(self, result, full, values.get("video"))
         return result
@@ -451,7 +455,7 @@ class Toolbox:
                 result = layers.offer_tint(self, args, result)
             elif self.planner.origin == "generated":
                 result = layers.offer_export(self, name, args, result)
-            if name in ("place_reference", "branch") and result.get("write_preview"):
+            if name in ("place_reference", "branch", "relight") and result.get("write_preview"):
                 result = workflows.show_plan(self, result, full)
             if name == "edit_region" and args.get("mode") == "compose" and args.get("regions"):
                 result = self.handles.scope(args, result, reuse)
@@ -500,7 +504,8 @@ class Toolbox:
     def _descendant(self, name, args, result):
         if result.get("error") or result.get("dry_run") or args.get("dry_run") or self.session.a.dry_run_only:
             return None
-        if name in ("edit_region", "place_reference", "branch", "repair", "latent_edit", "flowedit"):
+        if name in ("edit_region", "place_reference", "branch", "repair", "latent_edit", "flowedit", "relight",
+                    "rotate_subject"):
             if result.get("status") in ("done", "cached"):
                 return result.get("job")
         elif name in ("restyle_by_repair", "restyle_by_draft", "remove_by_repair"):
@@ -568,6 +573,10 @@ class Take(Toolbox):
                 native = True
         except ToolError:
             native = None
+        if native and client.native_entry(job) is None:
+            # A pixel reimport may still use the generated take as its audio owner.
+            from freedirector.harness.jobs import NATIVE_TRAJECTORY_TOOLS
+            offered = [t for t in offered if t["function"]["name"] not in NATIVE_TRAJECTORY_TOOLS]
         super().__init__(session, offered, native=native)
         self.tools = discovery(fn)
         self.controls = {t["function"]["name"] for t in self.tools}

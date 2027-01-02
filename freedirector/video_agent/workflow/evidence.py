@@ -181,7 +181,8 @@ def inspect(box, key, values, dry_run):
 
 
 _DONE = ("done", "cached")
-_JOBS = {"edit_region", "place_reference", "branch", "repair", "latent_edit", "flowedit", "import_video"}
+_JOBS = {"edit_region", "place_reference", "branch", "repair", "latent_edit", "flowedit", "import_video",
+         "relight", "rotate_subject"}
 
 
 def calls(folder):

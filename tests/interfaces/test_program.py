@@ -366,7 +366,7 @@ class Programs(unittest.TestCase):
 class ProgramFixtureIsolation(unittest.TestCase):
     def test_import_does_not_leak_stand_in_tools(self):
         self.assertFalse(_FIXTURE_TOOLS.keys() & TOOLS.keys())
-        self.assertEqual(len(TOOLS), 61)
+        self.assertEqual(len(TOOLS), 63)
 
     def test_setup_failure_restores_tools_registry(self):
         original = dict(TOOLS)

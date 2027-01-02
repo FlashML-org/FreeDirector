@@ -302,7 +302,7 @@ class Handles:
     def save(self, name, kind, value, *, plan=None):
         record = dict(tool=name, kind=kind, value=value)
         target = _pin_view(name, kind, value)
-        pins = ("make_mask", "branch", "repair", "draft_tint", "edit_region", "place_reference", "composite",
+        pins = ("make_mask", "branch", "repair", "relight", "draft_tint", "edit_region", "place_reference", "composite",
                 "hold_static")
         if name in pins and (files := _fingerprints(target, name=name)):
             record["mask_sha256"] = files
@@ -481,7 +481,7 @@ class Handles:
                 args = {**saved["value"], **args}
         if name == "edit_region" and "region_changes" in args:
             raise ToolError("Use region_changes with reuse set to the refused composition's plan handle.")
-        if name in ("branch", "repair"):
+        if name in ("branch", "repair", "relight"):
             view = registry.decode_containers(args, TOOLS[name].parameters)
             return _resolved_only(args, view, self._branch_masks(view))
         if name == "composite" and "tracks" in args:

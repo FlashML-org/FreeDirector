@@ -244,3 +244,5 @@ from .actions import (
     _points_missed, branch, _branch_edits, _given_text, flowedit, _old_words, _check_resume, _check_kept,
     _check_replay, _replayed, _timed_edit, clip, latent_edit, repair,
 )
+from .relight import relight as relight
+from .repose import rotate_subject as rotate_subject

@@ -12,6 +12,8 @@ freedirector recipes --origin file --finish-edit edit/remove
 freedirector recipes --origin imported mouth_reaction
 freedirector tools place_reference
 freedirector tools edit_region
+freedirector recipes --origin generated relight
+freedirector recipes --origin generated edit/repose
 ```
 
 Lookup does not render. The [registry](../freedirector/harness/registry.py)
@@ -19,6 +21,9 @@ defines callable operations. The [recipe library](../freedirector/video_agent/re
 supplies methods and defaults on demand. Python, CLI, HTTP, MCP and the
 built-in agent share the tool schemas. A session can offer a subset based
 on its source and permissions.
+
+For lighting on generated takes with saved states, see [Relight](relight.md). The lighting and subject rotation recipes are unavailable for imports.
+To turn one subject in an original generated shot, use [Repose](repose.md) to inspect which surfaces are visible before rendering.
 
 ## Place a reference or edit a region
 

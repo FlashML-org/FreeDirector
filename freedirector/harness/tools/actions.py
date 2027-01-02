@@ -533,7 +533,7 @@ points (object_mask). Correct these before running. Returns the new job's id, fi
 def branch(source, start=None, start_reason=None, prompt=None, mask=None, margin=None, until=None, state_ops=None,
            flip=False, edits=None, stop=None, preview_at=None, resume_from=None, time=None, region_bias=None,
            reweight=None, record=None, layer_groups=None, keep_audio=False, extra=None, id=None, worker=None,
-           wait=True, timeout=1800, dry_run=False, prompt_file=None, check=None, verify=True):
+           wait=True, timeout=1800, dry_run=False, prompt_file=None, check=None, verify=True, *, _supports=None):
     prompt = _given_text(prompt, prompt_file, "prompt")
     if check and not edits:
         raise ToolError("check names edits of an edit list: give edits")
@@ -584,7 +584,7 @@ def branch(source, start=None, start_reason=None, prompt=None, mask=None, margin
                **_extra(extra, fields))
     res = T._submit(job, worker, wait, timeout, dry_run)
     if dry_run and fields["mask"]:
-        res["mask_size"] = T._mask_size(fields["mask"], source)
+        res["mask_size"] = T._mask_size(fields["mask"], source, _supports)
         if fields.get("state_ops") and T._uses(fields["mask"], "shape"):
             from freedirector.harness.verification import sheets
             try:

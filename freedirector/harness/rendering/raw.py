@@ -39,10 +39,10 @@ SPEC = {"type": "object", "required": ["kind"], "properties": {
 def rendering(name, args):
     """Whether a call of tool `name` on `args` renders, for a session's cap: a render or a chain of them (jobs.RENDERS,
     chains.CHAINS), or a job of a kind that denoises (a spec that is not a job's yet counts until refused)."""
-    from freedirector.harness.jobs import RENDERS            # not at the top: jobs registers status and wait, listed after job
+    from freedirector.harness.jobs import RENDERS, queues_job     # not at the top: jobs registers status and wait, listed after job
     from freedirector.harness.composition.chains import CHAINS, renders_needed
     if name != "job":
-        return name in RENDERS or (name in CHAINS and renders_needed(name, args) > 0)
+        return (name in RENDERS and queues_job(name, args)) or (name in CHAINS and renders_needed(name, args) > 0)
     spec = spec_of(args)
     return spec is None or spec.get("kind") in RENDER_KINDS
 

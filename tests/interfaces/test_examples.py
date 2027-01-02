@@ -43,7 +43,7 @@ class Examples(unittest.TestCase):
         example = runpy.run_path(str(EXAMPLES / "operators.py"))
         ops = dict(remove="remove", mirror="mirror", move="move", count="renoise",
                    duplicate="duplicate", replace="renoise", replace_shape="renoise")
-        self.assertEqual(set(example["SCENES"]), set(ops) | {"look", "effect"})
+        self.assertEqual(set(example["SCENES"]), set(ops) | {"look", "effect", "relight"})
         for name in example["SCENES"]:
             with self.subTest(name=name):
                 result = example["run"](name)
@@ -52,6 +52,11 @@ class Examples(unittest.TestCase):
                 self.assertEqual(take["submit"]["kind"], "generate")
                 job = edit["submit"]
                 self.assertEqual(job["source"], take["job"])
+                if name == "relight":
+                    self.assertEqual(job["flowedit"]["source_prompt"], take["submit"]["prompt"])
+                    self.assertEqual(job["mask"], {"box": [0, 0, 1, 1]})
+                    self.assertTrue(job["keep_audio"])
+                    continue
                 self.assertEqual(job["kinds"][name]["kind"], name)
                 self.assertIn("unknown", edit["kinds"][name]["mask"])
                 self.assertTrue(job["keep_audio"])
@@ -66,6 +71,8 @@ class Examples(unittest.TestCase):
 
     def test_instance_validation_and_source_only(self):
         run = runpy.run_path(str(EXAMPLES / "operators.py"))["run"]
+        with self.assertRaisesRegex(ToolError, "generated take"):
+            run("relight", video=self.folder / "unused.mp4", execute=True)
         self.assertEqual(set(run("move", source_only=True)), {"take"})
         with self.assertRaisesRegex(ToolError, "takes no point"):
             run("count", at=[0.5, 0.5, 0.2])

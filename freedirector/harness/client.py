@@ -45,6 +45,37 @@ def record(job_id):
     return _read(os.path.join(job_dir(job_id), "record.json"))
 
 
+def native_entry(job_id, *, planned=False):
+    """First state of this generated edit, or None for imports and incomplete lineages.
+
+    An ordinary branch inherits its earlier states from its parent. FlowEdit
+    rebuilds all states from the edited video. A clip keeps its parent's grid.
+    """
+    seen = set()
+    entry = None
+    while isinstance(job_id, str) and ID.fullmatch(job_id) and job_id not in seen:
+        rec = record(job_id)
+        if rec is None:
+            return 0 if planned and not seen else None
+        if not isinstance(rec, dict) or not isinstance(rec.get("job"), dict):
+            return None
+        job = rec["job"]
+        kind = job.get("kind")
+        if job.get("id", job_id) != job_id or kind in (None, "import"):
+            return None
+        if entry is None and kind != "clip":
+            if kind == "latent_edit" or job.get("stop"):
+                return None
+            entry = 0 if "flowedit" in job else job.get("start", 0)
+            if type(entry) is not int or entry < 0:
+                return None
+        if not job.get("source"):
+            return entry if kind in ("generate", "explore") else None
+        seen.add(job_id)
+        job_id = job.get("source")
+    return None
+
+
 def error(job_id):
     """What the worker wrote when the job's last try failed (error.json: error, traceback, worker), or None."""
     return _read(os.path.join(job_dir(job_id), "error.json"))

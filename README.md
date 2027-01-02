@@ -105,7 +105,7 @@ For more details:
 - [FreeDirector in FreeVideo](freevideo_plugin/README.md) ([中文](freevideo_plugin/README.zh.md))
 - [Installation and GPU placement](docs/installation.md)
 - [Agent workflows](docs/AGENTS.md)
-- [Edit operators](docs/operators.md)
+- [Edit operators](docs/operators.md) · [Relight a generated shot](docs/relight.md) · [Turn a subject](docs/repose.md)
 - [Python SDK, HTTP server, and replay](docs/clients.md)
 - [Architecture](docs/architecture.md)
 

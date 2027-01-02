@@ -5,7 +5,7 @@
 | Install & download models | [Installation and Model Setup](installation.md) · [Single-device placement](installation.md#single-device-placement) |
 | Direct a new shot | [Generate then edit](AGENTS.md#generate-then-edit) · [Controlled generation](AGENTS.md#controlled-generation) |
 | Edit existing footage | [Built-in agent](AGENTS.md#edit-a-clip) · [Codex and MCP](AGENTS.md#codex-and-mcp) |
-| Choose an edit | [Nine operator examples](operators.md) · [Tool selection](tools.md) |
+| Choose an edit | [Operator examples](operators.md) · [Tool selection](tools.md) · [Relight](relight.md) · [Turn a subject](repose.md) |
 | Write a client | [Python](clients.md#python) · [CPU finishing](clients.md#ordered-cpu-finishing) · [HTTP](clients.md#http) |
 | Inspect a run | [Trace and replay](clients.md#discovery-previews-and-replay) · [Troubleshooting](architecture.md#state-memory-and-recovery) |
 | Understand execution | [Architecture](architecture.md) · [Experimental multi-GPU worker](single-request.md) |

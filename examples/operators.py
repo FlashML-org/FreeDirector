@@ -63,6 +63,12 @@ SCENES = {
         "Its chimney emits a plume of white steam against the sky.",
         dict(query="chimney", phrase="a plume of white steam", trail=2),
     ),
+    "relight": Scene(
+        "A low camera tracks a dog sprinting along wet sand, waves breaking behind it.",
+        "Soft grey daylight illuminates the beach.",
+        "The setting sun outlines the fur in gold and reflects in the wet sand.",
+        dict(mode="scene"),
+    ),
     "replace": Scene(
         "A fixed close-up of a sunlit kitchen counter.",
         "A porcelain cup stands near the window.",
@@ -102,6 +108,8 @@ def prepare(scene, video, seed):
 
 
 def run(kind, *, video=None, seed=0, at=None, source_only=False, execute=False):
+    if kind == "relight" and video is not None:
+        raise ToolError("Relight needs a generated take. Omit --video to use the generated example.")
     scene = SCENES[kind]
     tool, args, target, seconds = prepare(scene, video, seed)
     if source_only:
@@ -114,19 +122,23 @@ def run(kind, *, video=None, seed=0, at=None, source_only=False, execute=False):
         x, y, t = edit["at"]
         if not (0 <= x <= 1 and 0 <= y <= 1 and 0 <= t < seconds):
             raise ToolError("Pick a point on the job canvas at a visible time in the shot.")
-    problems = kinds.look_problems if kind in kinds.LOOKS else kinds.problems
-    if errors := problems(edit):
-        raise ToolError(" ".join(errors))
+    if kind != "relight":
+        problems = kinds.look_problems if kind in kinds.LOOKS else kinds.problems
+        if errors := problems(edit):
+            raise ToolError(" ".join(errors))
 
     take = call(tool, args, dry_run=not execute)
     result = {"take": take}
-    request = dict(source=take["job"], edits=[edit], prompt=target)
-    if kind in kinds.LOOKS:
+    request = dict(source=take["job"], prompt=target)
+    if kind == "relight":
+        action = "relight"
+        request.update(scene.entry, source_prompt=args["prompt"])
+    elif kind in kinds.LOOKS:
         action = "flowedit"
-        request["source_prompt"] = args["prompt"]
+        request.update(edits=[edit], source_prompt=args["prompt"])
     else:
         action = "branch"
-        request["keep_audio"] = True
+        request.update(edits=[edit], keep_audio=True)
     result["edit"] = call(action, request, dry_run=not execute)
     if video is not None:
         result["export"] = call("export_video", dict(edited=result["edit"]["job"], start=0), dry_run=not execute)

@@ -70,7 +70,7 @@ from freedirector.harness.rendering import raw
 from freedirector.harness import registry, specs
 from freedirector.harness.jobs import (
     OUTPUTS, RENDERS, WAITED, display_proof, editor_args, film_report, layer_owner, made_files, unregistered_role,
-    wait_args, waited,
+    queues_job, wait_args, waited,
 )
 from freedirector.harness.verification.sheets import MAX_SIDE as MAX_IMAGE
 
@@ -91,11 +91,12 @@ TIME_UP = ("Time is up: finish is the only tool left. Call it now with your repo
 FIXED = ("\n## The prompts\n\nThis session's prompts are fixed (step 3 of the order is done): {pinned}. Every render "
          "runs under them, whatever the call gives; read them with read_file and write no other. A warning about their "
          "words (old_words) is not yours to fix.\n")
-PINNED = {"prompt": "generate, branch, repair, place_reference and edit_region render under `{path}`, the take's prompt with the requested changes "
+PINNED = {"prompt": "generate, branch, repair, relight, pose branches, place_reference and edit_region render under `{path}`, the take's prompt with the requested changes "
                     "written in",
           "look": "flowedit's prompt is `{path}`, with the looks' words written in (its source's words are the "
                   "source job's own prompt)"}
-PINS = {"generate": "prompt", "branch": "prompt", "repair": "prompt", "place_reference": "prompt", "edit_region": "prompt", "flowedit": "look"}
+PINS = {"generate": "prompt", "branch": "prompt", "repair": "prompt", "place_reference": "prompt", "edit_region": "prompt",
+        "relight": "prompt", "flowedit": "look", "rotate_subject": "prompt"}
 SESSION = """
 ## This session
 
@@ -245,7 +246,7 @@ def offered(tools, finish_edit):
     generate too: a new take is the agent's to choose, and counts."""
     hidden = set() if finish_edit else set(FINISHING)
     if importlib.util.find_spec("cv2") is None:
-        hidden |= set(layertools.NEEDS_OPENCV) | {"check_relative_motion", "place_reference", "edit_region", "check_pass", "hold_static", "check_hold"}
+        hidden |= set(layertools.NEEDS_OPENCV) | {"rotate_subject", "check_relative_motion", "place_reference", "edit_region", "check_pass", "hold_static", "check_hold"}
     return [t for t in tools if t["function"]["name"] not in hidden]
 
 
@@ -387,7 +388,7 @@ def _requests_audio_preservation(spec):
         return True
     kind = spec.get("kind")
     return (
-        kind in ("latent_edit", "flowedit", "film_plate")
+        kind in ("latent_edit", "flowedit", "film_plate", "relight", "rotate_subject")
         or (kind == "branch" and "flowedit" in spec)
     )
 
@@ -591,7 +592,7 @@ def effective_files(name, wire, *, expand_top=False):
 
     result = dict(wire)
     for field, value in view.items():
-        if name == "composite" and field == "tracks":
+        if (name == "composite" and field == "tracks") or (name == "rotate_subject" and field == "depth"):
             result[field] = project(value, True)
         elif name == "composite" and field == "cast" and isinstance(value, list) and any(
                 isinstance(item, str) for item in value):
@@ -762,7 +763,7 @@ def call_tool_cli(name, args, program, dry, folder, timeout=7200):
         return script(["-m", "freedirector.cli", "call", tool, "-", *mode, *(["--no-wait"] if no_wait else [])],
                       timeout, stdin=json.dumps(values), cwd=folder)
 
-    split = name in WAITED and not dry and args.get("wait", True) is not False
+    split = queues_job(name, args) and not dry and args.get("wait", True) is not False
     res = send(name, args, trace=None if dry else program, preview=dry, no_wait=split)
     if split and "error" not in res and res.get("job"):
         t_wait = time.monotonic()
@@ -1051,6 +1052,8 @@ class Session:
 
     def harness_refusal(self, name, args, dry):
         """Apply session pins to args and check the render policy before starting any dependent work."""
+        if name == "rotate_subject" and not queues_job(name, args):
+            return None
         refused = self.fixed(name, args) if name in PINS else self.raw_refused() if name == "job" else None
         if refused:
             return refused
@@ -1183,7 +1186,7 @@ class Session:
             timing_err = self._timing_error(name, args)
             if timing_err:
                 return {"error": timing_err}
-            if self.video and name in ("branch", "repair") and not dry and args.get("wait", True):
+            if self.video and name in ("branch", "repair", "relight") and not dry and args.get("wait", True):
                 from freedirector.harness import client, tools
                 root = os.path.join(client.OUT, "masks")
                 for path in tools._files(args):
@@ -1300,6 +1303,8 @@ class Session:
                     self._record_generated_renders(name, args, made_jobs)
                 if note := _branch_probe_note(name, args, res, dry=dry):
                     res = dict(res, probe_note=note)
+            if name == "rotate_subject" and not dry and res.get("sheet"):
+                self.images.append(res["sheet"])
             if name == "frames" and not dry and isinstance(res, dict):
                 if res.get("sheet") is not None:
                     self.images.append(res["sheet"])          # a frame sheet is for the model's eyes: shown at once
@@ -3292,7 +3297,7 @@ class Session:
                     given = fh.read()
         if given is not None and given.strip() != text:
             return f"this session's prompt is fixed: {fixed}, which every render uses; give no other prompt"
-        if name in ("generate", "repair", "place_reference", "edit_region"):
+        if name in ("generate", "repair", "place_reference", "edit_region", "relight", "rotate_subject"):
             args["prompt"] = text
         else:
             args["prompt_file"] = fixed

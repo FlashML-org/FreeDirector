@@ -8,9 +8,15 @@ import re
 from freedirector.harness import client
 from freedirector.harness.registry import ToolError, tool
 
-RENDERS = ("generate", "branch", "flowedit", "repair", "latent_edit")   # queued with wait=false, then wait, they
-                                                                        # return what their blocking call does
+# These render tools can queue a single job and return its result through wait.
+NATIVE_TRAJECTORY_TOOLS = frozenset(("relight", "rotate_subject"))
+RENDERS = ("generate", "branch", "flowedit", "relight", "repair", "latent_edit", "rotate_subject")
 WAITED = (*RENDERS, "clip", "import_video", "job")                      # each queues one job on a worker
+
+
+def queues_job(name, args):
+    """Subject previews run locally. Only the latent branch queues a job."""
+    return name in WAITED and (name != "rotate_subject" or args.get("mode") == "branch")
 
 
 def editor_args(name, args):

@@ -118,4 +118,4 @@ freedirector call frame_window first=12 end=36 --dry-run
 
 The last command reports 24 frames and the interval `[0.5, 1.5]`. The two recipe searches only return advice. In the test, `tool_call` explicitly runs the observation. Recipes for actions preview by default. Set `dry_run=False` alongside `args` to execute an edit, or submit the returned `prepared` call unchanged after reviewing it.
 
-When keeping this extension, update the inventory assertions in `tests/interfaces/test_program.py` and `tests/recipes/test_edit_recipes.py` from 61 to 62 tools. The new card also raises the file session count in `tests/recipes/test_edit_recipes.py` from 63 to 64. Run both tests and `tests/agents/test_video_agent.py` to check catalog membership and session filtering.
+When keeping this extension, update the inventory assertions in `tests/interfaces/test_program.py` and `tests/recipes/test_edit_recipes.py` from 63 to 64 tools. The new card also raises the file session count in `tests/recipes/test_edit_recipes.py` from 63 to 64. Run both tests and `tests/agents/test_video_agent.py` to check catalog membership and session filtering.

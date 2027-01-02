@@ -1398,7 +1398,10 @@ class DryRunOnly(unittest.TestCase):
             self.assertEqual(names(agent.offered(everything, True)), names(everything))
         with mock.patch.object(agent.importlib.util, "find_spec", lambda name: None):
             hidden = names(everything) - names(agent.offered(everything, True))
-        self.assertEqual(hidden, set(agent.layertools.NEEDS_OPENCV) | {"check_relative_motion", "place_reference", "edit_region", "check_pass", "hold_static", "check_hold"})
+        self.assertEqual(hidden, set(agent.layertools.NEEDS_OPENCV) | {
+            "check_relative_motion", "place_reference", "edit_region", "check_pass", "hold_static", "check_hold",
+            "rotate_subject",
+        })
 
 
 def settings(**given):
