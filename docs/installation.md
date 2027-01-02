@@ -1,21 +1,45 @@
 # Installation and Model Setup
 
-FreeDirector is built on [FreeVideo](https://github.com/FlashML-org/FreeVideo)
-and targets **Linux (x86-64)** with **Python 3.12** (`>=3.12,<3.13`) and
-CUDA 13.0 (NVIDIA driver ≥ 580) or AMD ROCm 7.2.
+FreeDirector can be installed either as a **FreeVideo plugin** (Windows & Linux,
+the quickest way to edit videos on consumer GPUs) or as the **standalone
+engine** (Linux x86-64, Python 3.12, CUDA 13.0 or AMD ROCm 7.2) for the full
+autonomous agentic pipeline.
 
-## Requirements
+## Install as a FreeVideo Plugin (Windows & Linux)
+
+This repository includes a native [FreeVideo](https://github.com/FlashML-org/FreeVideo)
+plugin (`plugin.json` / `freevideo_plugin/`, requires **FreeVideo ≥ 0.9.2**)
+that runs FreeDirector's edit recipes on FreeVideo's own video engine. It works
+on **Windows and Linux** — including consumer GPUs supported by FreeVideo (as
+little as 8 GB VRAM and 16 GB RAM) — with no separate Python environment or
+extra 150 GB weight download:
+
+1. Install [FreeVideo](https://github.com/FlashML-org/FreeVideo#getting-started) (`>= 0.9.2`) for Windows or Linux.
+2. Open **Plugins** in FreeVideo, click **Install** at the top right, paste `https://github.com/FlashML-org/FreeDirector`, and click **Install**.
+3. Open **Canvas** → **Workflows** → click **Edit video** under FreeDirector (or choose **Edit video** on any video), mark or drag the target region, describe the change, and click **Generate**. You can also connect an **Agent** card (e.g. Claude Code or Codex) so your agent finds the subject and reviews the output automatically.
+
+> **Plugin vs. standalone engine:** The FreeVideo plugin edits finished videos
+> using FreeVideo's video model and built-in marking/agent tools without loading
+> Grounding DINO or SAM 3.1 (see [FreeDirector in FreeVideo](../freevideo_plugin/README.md) ·
+> [中文](../freevideo_plugin/README.zh.md)). Install the standalone engine below
+> if you need generated-take state reuse, automatic Grounding DINO + SAM 3.1 /
+> SAM 2.1 detection and tracking, PSNR/seam verification loops, the Python SDK,
+> or the standalone CLI/HTTP/MCP server.
+
+---
+
+## Standalone Engine Requirements
 
 Because FreeDirector is based on [FreeVideo](https://github.com/FlashML-org/FreeVideo)
-and supports host-memory streaming and offloading, it does **not** require large
-multi-GPU setups or high-VRAM datacenter GPUs. Refer to
+and supports host-memory streaming and offloading, the standalone engine does
+**not** require large multi-GPU setups or high-VRAM datacenter GPUs. Refer to
 [FreeVideo](https://github.com/FlashML-org/FreeVideo) for engine-level
 efficiency details, and run `freedirector up --dry-run` to preview placement on
 your available GPU(s).
 
 - **OS & Python:** Linux (x86-64), Python 3.12 (`>=3.12,<3.13`)
 - **GPU runtime:** CUDA 13.0 (NVIDIA driver ≥ 580) or AMD ROCm 7.2
-- **Storage:** ~150 GB free across `$FREEDIRECTOR_HOME` (default `~/freedirector`) and `$HF_HOME` (default `~/.cache/huggingface`) for model weights and outputs
+- **Storage:** ~150 GB free across `$FREEDIRECTOR_HOME` (default `~/freedirector`) and `$HF_HOME` (default `~/.cache/huggingface`) for standalone model weights and outputs
 
 ---
 

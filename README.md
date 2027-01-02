@@ -31,16 +31,34 @@ https://github.com/user-attachments/assets/921512f0-ff7c-4ee8-bc80-736dd35dc9d0
 
 ## About
 
-- **Built on FreeVideo** — Extends [FreeVideo](https://github.com/FlashML-org/FreeVideo) with agentic editing workflows and flexible streaming/offloading support, avoiding heavy multi-GPU or high-VRAM hardware requirements.
+- **Native FreeVideo plugin & engine** — Built on [FreeVideo](https://github.com/FlashML-org/FreeVideo). Install this repository directly as a FreeVideo plugin (v0.9.2+, Windows & Linux) to run FreeDirector's edits on consumer GPUs (as little as 8 GB VRAM / 16 GB RAM), or run the standalone engine on Linux with host-memory streaming and offloading.
 - **Localized latent editing** — Remove, move, mirror, duplicate, replace, or restyle subjects on generated takes or local `.mp4` clips while holding untouched regions and camera motion steady.
 - **Built-in inspection and verification** — Combines detection (Grounding DINO), segmentation and tracking (SAM 3.1 / SAM 2.1), frame sheets, and PSNR/seam checks so agents can verify and refine edits iteratively.
-- **Flexible agent integration** — Run with any OpenAI-compatible vision model via `freedirector edit` / `freedirector agent`, or connect directly to Claude Code, Codex, or any MCP client.
+- **Flexible agent integration** — Connect Claude Code, Codex, or any MCP client to FreeDirector directly (`freedirector launch`) or via an Agent card on the FreeVideo canvas, or run any OpenAI-compatible vision model with `freedirector edit` / `freedirector agent`.
+
+## News
+
+- **2027-01-01** · **Initial open-source release of FreeDirector & FreeVideo plugin.** We released the full FreeDirector codebase ([Homepage](https://freedirector-ai.github.io/) · [Essay](https://freedirector-ai.github.io/essay.html)) along with a native [FreeVideo](https://github.com/FlashML-org/FreeVideo) plugin (`v0.9.2+`), enabling FreeDirector's video edits directly inside FreeVideo on Windows and Linux — with optional AI agent integration on the canvas.
 
 ## Getting Started
 
-Requires **Linux (x86-64)**, **Python 3.12**, **CUDA 13.0** (driver ≥ 580) or **AMD ROCm 7.2**, and ~150 GB free disk for model weights. Because FreeDirector is based on [FreeVideo](https://github.com/FlashML-org/FreeVideo), it does not require large multi-GPU clusters or high-VRAM datacenter GPUs. See [Installation](docs/installation.md) for setup, streaming/offloading options, and `pip`/ROCm instructions.
+You can use FreeDirector in two ways: **inside FreeVideo** (the easiest path on Windows and Linux, running on consumer GPUs via FreeVideo's engine), or as the **standalone engine** on Linux for the full autonomous agentic pipeline (Grounding DINO, SAM 3.1 / SAM 2.1, generated-take state reuse, CLI, Python SDK, and MCP server).
 
-### Install & Setup
+### Use with FreeVideo
+
+Runs FreeDirector's edit recipes directly inside [FreeVideo](https://github.com/FlashML-org/FreeVideo) (`v0.9.2+`) on **Windows or Linux** — no separate Python environment or extra model weights required:
+
+1. Install FreeVideo (`>= 0.9.2`) for [Windows or Linux](https://github.com/FlashML-org/FreeVideo#getting-started).
+2. Open **Plugins** in FreeVideo, press **Install** at the top right, paste `https://github.com/FlashML-org/FreeDirector`, and press **Install**.
+3. Open **Canvas**. Under **Workflows** on the left, click **Edit video** below FreeDirector, put in your own video, mark what to change (or connect your own Agent card to locate the subject and review the result), and press **Generate**.
+
+See [FreeDirector in FreeVideo](freevideo_plugin/README.md) ([中文](freevideo_plugin/README.zh.md)) for usage details and differences from the standalone engine.
+
+### Standalone Engine (Linux, CLI & MCP)
+
+Requires **Linux (x86-64)**, **Python 3.12**, **CUDA 13.0** (driver ≥ 580) or **AMD ROCm 7.2**, and ~150 GB free disk for model weights. Because FreeDirector builds on [FreeVideo](https://github.com/FlashML-org/FreeVideo) with host-memory streaming and offloading, it does not require large multi-GPU clusters or high-VRAM datacenter GPUs. See [Installation](docs/installation.md) for setup, streaming/offloading options, and `pip`/ROCm instructions.
+
+#### Install & Setup
 
 ```bash
 git clone https://github.com/FlashML-org/FreeDirector.git && cd FreeDirector
@@ -61,7 +79,7 @@ freedirector up
 freedirector status
 ```
 
-### Edit a Video
+#### Edit a Video
 
 Configure an OpenAI-compatible vision model endpoint (or skip this section and use Claude Code / Codex over MCP below):
 
@@ -76,22 +94,15 @@ freedirector edit input.mp4 \
   --output edited.mp4
 ```
 
-### Claude Code / Codex (MCP)
+#### Claude Code / Codex (MCP)
 
 ```bash
 freedirector launch claude   # or: freedirector launch codex
 ```
 
-### Use with FreeVideo
-
-1. Install FreeVideo for [Windows or Linux](https://github.com/FlashML-org/FreeVideo#getting-started).
-2. Open **Plugins** in FreeVideo, press **Install** at the top right, paste `https://github.com/FlashML-org/FreeDirector`, and press **Install**.
-3. Open **Canvas**. Under **Workflows** on the left, click **Edit video** below FreeDirector, put in your own video, mark what to change, and press **Generate**.
-
-See [FreeDirector in FreeVideo](freevideo_plugin/README.md).
-
 For more details:
 
+- [FreeDirector in FreeVideo](freevideo_plugin/README.md) ([中文](freevideo_plugin/README.zh.md))
 - [Installation and GPU placement](docs/installation.md)
 - [Agent workflows](docs/AGENTS.md)
 - [Edit operators](docs/operators.md)
@@ -102,7 +113,7 @@ For more details:
 
 ```bibtex
 @misc{freedirector2027,
-  title={{FreeDirector}: Precise and Efficient Video Editing with Latent Control Systems},
+  title={FreeDirector: Precise and Efficient Video Editing with Latent Control Systems},
   author={Feng, Tianrui and Yang, Shuo and Xi, Haocheng and Xue, Bowen and Stoica, Ion and Akella, Aditya and Xu, Chenfeng},
   year={2027},
   url={https://freedirector-ai.github.io/}
